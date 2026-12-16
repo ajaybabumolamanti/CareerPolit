@@ -9,11 +9,17 @@ from app.models.job import Job
 from app.models.user import User
 from app.schemas.jobs import FraudReportRequest, JobMatchOut, JobOut, RecommendedInternshipOut
 from app.services.internship_service import get_recommended_internships
-from app.services.job_aggregator import verify_application_url
+from app.services.job_aggregator import run_job_aggregation, verify_application_url
 from app.services.matching_service import compute_job_match
 from app.services.notification_service import log_activity
 
 router = APIRouter(tags=["Jobs & Internships"])
+
+
+@router.get("/cron/aggregate")
+def cron_aggregate(db: Session = Depends(get_db)):
+    logs = run_job_aggregation(db)
+    return {"status": "completed", "sources": len(logs)}
 
 
 @router.get("/jobs", response_model=List[JobOut])

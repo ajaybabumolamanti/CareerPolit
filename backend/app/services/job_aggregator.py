@@ -398,3 +398,21 @@ def run_job_aggregation(db: Session) -> List[AggregationLog]:
 
     return logs
 
+
+def ensure_initial_jobs_seeded(db: Session) -> None:
+    """Fast bootstrap of verified live jobs when starting with an empty database."""
+    import os
+
+    if os.environ.get("SKIP_INITIAL_JOB_SEED") == "true":
+        return
+    if db.query(Job).count() > 0:
+        return
+    try:
+        items = _fetch_remotive()[:12]
+        for item in items:
+            _upsert_external_job(db, item)
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        logger.warning("Initial fast job bootstrap skipped: %s", exc)
+

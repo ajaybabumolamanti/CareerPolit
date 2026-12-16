@@ -2,6 +2,7 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite:///./test_jobsphere.db"
 os.environ["ENABLE_SCHEDULER"] = "false"
+os.environ["SKIP_INITIAL_JOB_SEED"] = "true"
 os.environ["APP_ENV"] = "development"
 
 import pytest

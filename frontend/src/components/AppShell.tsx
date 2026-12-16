@@ -81,8 +81,8 @@ export default function AppShell({
             {authError || "Could not reach the JobSphere AI backend API."}
           </p>
           <p className="mt-3 text-xs text-slate-400">
-            If you are viewing the cloud deployment on Vercel, ensure the Render backend is deployed and{" "}
-            <code className="text-sky-300">NEXT_PUBLIC_API_URL</code> is configured in Vercel Environment Variables.
+            Ensure the backend API service is running and{" "}
+            <code className="text-sky-300">NEXT_PUBLIC_API_URL</code> is configured for this deployment.
           </p>
           <div className="mt-5 flex justify-center gap-3">
             <button onClick={() => refreshUser()} className="btn-electric rounded-xl px-5 py-2.5 text-xs font-semibold">

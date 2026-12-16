@@ -184,10 +184,11 @@ export default function GoogleSignInButton({
       {showSetupHint && !clientId && (
         <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-[11px] leading-relaxed text-sky-200">
           To activate live Google Sign-In: create an OAuth 2.0 Web Client ID in Google Cloud Console with
-          Authorized JavaScript origin <code className="text-white">http://127.0.0.1:3000</code> and{" "}
-          <code className="text-white">http://localhost:3000</code>, then add{" "}
-          <code className="text-white">GOOGLE_CLIENT_ID=your-id.apps.googleusercontent.com</code> to{" "}
-          <code className="text-white">backend/.env</code> and restart the backend.
+          Authorized JavaScript origin{" "}
+          <code className="text-white">
+            {typeof window !== "undefined" ? window.location.origin : "https://careerpolit-ai.vercel.app"}
+          </code>
+          , then configure <code className="text-white">GOOGLE_CLIENT_ID</code> on the backend server.
         </div>
       )}
     </div>

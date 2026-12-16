@@ -1,3 +1,4 @@
+import os
 from typing import Generator
 
 from sqlalchemy import create_engine, event
@@ -13,6 +14,9 @@ def _normalize_database_url(url: str) -> str:
         return "postgresql+psycopg://" + url[len("postgres://") :]
     if url.startswith("postgresql://"):
         return "postgresql+psycopg://" + url[len("postgresql://") :]
+    if os.environ.get("VERCEL") and url.startswith("sqlite:///./"):
+        # Vercel's deployment directory is read-only; /tmp is writable
+        return "sqlite:////tmp/jobsphere.db"
     return url
 
 

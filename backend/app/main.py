@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -12,7 +13,7 @@ from app.core.logging import logger
 from app.core.rate_limit import rate_limit_middleware
 from app.models import *  # noqa: F401, F403
 from app.seed.bootstrap import seed_reference_data
-from app.services.job_aggregator import run_job_aggregation
+from app.services.job_aggregator import ensure_initial_jobs_seeded, run_job_aggregation
 
 settings = get_settings()
 scheduler = BackgroundScheduler()
@@ -35,10 +36,12 @@ async def lifespan(_app: FastAPI):
     db = SessionLocal()
     try:
         seed_reference_data(db)
+        ensure_initial_jobs_seeded(db)
     finally:
         db.close()
 
-    if settings.ENABLE_SCHEDULER and not scheduler.running:
+    is_serverless = bool(os.environ.get("VERCEL"))
+    if settings.ENABLE_SCHEDULER and not is_serverless and not scheduler.running:
         from app.models.notification import AggregationLog
 
         stale_or_empty = True
@@ -99,7 +102,19 @@ app.middleware("http")(rate_limit_middleware)
 app.include_router(api_router)
 
 
+@app.get("/")
+def root():
+    return {"service": settings.APP_NAME, "status": "running", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": settings.APP_NAME, "env": settings.APP_ENV}
+    from app.core.database import DATABASE_URL
+
+    return {
+        "status": "ok",
+        "service": settings.APP_NAME,
+        "env": settings.APP_ENV,
+        "database_backend": "postgresql" if "postgres" in DATABASE_URL else "sqlite",
+    }
 
