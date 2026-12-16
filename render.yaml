@@ -25,12 +25,13 @@ services:
           name: careerpolit-db
           property: connectionString
       - key: FRONTEND_URL
-        value: https://careerpolit.vercel.app
+        value: https://careerpolit-ai.vercel.app
       - key: CORS_ORIGINS
-        value: https://careerpolit.vercel.app,http://localhost:3000,http://127.0.0.1:3000
+        value: https://careerpolit-ai.vercel.app,https://careerpolit-ajaybabumolamanti13-4219.vercel.app,http://localhost:3000,http://127.0.0.1:3000
       - key: ENABLE_SCHEDULER
         value: "true"
       - key: JOB_AGGREGATION_INTERVAL_HOURS
         value: "24"
       - key: CODE_EXECUTION_API_URL
         value: https://emkc.org/api/v2/piston
+
