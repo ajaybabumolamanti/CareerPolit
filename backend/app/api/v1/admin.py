@@ -271,7 +271,7 @@ def api_status(db: Session = Depends(get_db), _admin: User = Depends(require_adm
     recent_activity = db.query(ActivityLog).order_by(ActivityLog.created_at.desc()).limit(20).all()
     return {
         "database_connected": True,
-        "database_backend": "postgresql" if "postgresql" in settings.DATABASE_URL else "sqlite_local",
+        "database_backend": "postgresql" if "postgres" in settings.DATABASE_URL else "sqlite_local",
         "llm_configured": is_llm_configured(),
         "llm_model": settings.LLM_MODEL if is_llm_configured() else "deterministic_fallback",
         "google_oauth_configured": bool(settings.GOOGLE_CLIENT_ID),
