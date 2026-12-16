@@ -49,7 +49,7 @@ export default function AppShell({
   subtitle?: string;
   children: React.ReactNode;
 }) {
-  const { user, loading, switchRole } = useAuth();
+  const { user, loading, authError, refreshUser, switchRole } = useAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,12 +61,37 @@ export default function AppShell({
       .catch(() => {});
   }, [user, pathname]);
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-cosmic-grid">
         <div className="glass-panel rounded-2xl px-8 py-6 text-center">
           <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
           <p className="text-sm text-slate-300">Connecting to JobSphere AI dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cosmic-grid px-4">
+        <div className="glass-panel max-w-lg rounded-2xl p-8 text-center">
+          <h2 className="text-lg font-bold text-white">Backend Connection Required</h2>
+          <p className="mt-2 text-xs leading-relaxed text-rose-200">
+            {authError || "Could not reach the JobSphere AI backend API."}
+          </p>
+          <p className="mt-3 text-xs text-slate-400">
+            If you are viewing the cloud deployment on Vercel, ensure the Render backend is deployed and{" "}
+            <code className="text-sky-300">NEXT_PUBLIC_API_URL</code> is configured in Vercel Environment Variables.
+          </p>
+          <div className="mt-5 flex justify-center gap-3">
+            <button onClick={() => refreshUser()} className="btn-electric rounded-xl px-5 py-2.5 text-xs font-semibold">
+              Retry Connection
+            </button>
+            <Link href="/" className="rounded-xl border border-slate-700 px-5 py-2.5 text-xs text-slate-300">
+              Back to Home
+            </Link>
+          </div>
         </div>
       </div>
     );
