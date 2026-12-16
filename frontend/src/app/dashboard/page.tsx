@@ -24,7 +24,6 @@ import {
 } from "recharts";
 import AppShell from "@/components/AppShell";
 import { apiFetch } from "@/lib/api";
-import { useAuth } from "@/lib/auth-context";
 import type { Job } from "@/lib/types";
 
 interface DashboardSummary {
@@ -63,7 +62,6 @@ interface DashboardSummary {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState("");
 
@@ -77,7 +75,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell
-      title={`Welcome back, ${user?.profile?.full_name || "Student"}`}
+      title="Welcome User"
       subtitle="Live database metrics, AI recommendations, and placement readiness intelligence"
     >
       {error && (

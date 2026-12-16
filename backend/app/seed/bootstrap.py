@@ -628,7 +628,7 @@ def seed_reference_data(db: Session) -> None:
         db.add(
             StudentProfile(
                 user_id=demo_student.id,
-                full_name="Aarav Sharma",
+                full_name="Welcome User",
                 phone="+91-9876543210",
                 degree="B.Tech",
                 branch="Computer Science & Engineering",
