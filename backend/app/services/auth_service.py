@@ -22,7 +22,14 @@ settings = get_settings()
 
 def _build_auth_response(user: User, dev_token: Optional[str] = None) -> AuthResponse:
     return AuthResponse(
-        access_token=create_access_token(user.id, user.role),
+        access_token=create_access_token(
+            user.id,
+            user.role,
+            extra={
+                "email": user.email,
+                "full_name": user.profile.full_name if user.profile else user.email.split("@")[0],
+            },
+        ),
         refresh_token=create_refresh_token(user.id, user.role),
         user=UserOut.model_validate(user),
         dev_verification_token=dev_token if settings.APP_ENV == "development" else None,

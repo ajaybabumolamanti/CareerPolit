@@ -589,6 +589,7 @@ def seed_reference_data(db: Session) -> None:
     admin_user = db.query(User).filter(User.email == "admin@jobsphere.ai").first()
     if not admin_user:
         admin_user = User(
+            id="00000000-0000-0000-0000-000000000001",
             email="admin@jobsphere.ai",
             password_hash=hash_password("Admin@JobSphere2026"),
             role="admin",
@@ -617,6 +618,7 @@ def seed_reference_data(db: Session) -> None:
     demo_student = db.query(User).filter(User.email == "student@jobsphere.ai").first()
     if not demo_student:
         demo_student = User(
+            id="00000000-0000-0000-0000-000000000002",
             email="student@jobsphere.ai",
             password_hash=hash_password("Student@JobSphere2026"),
             role="student",

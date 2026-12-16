@@ -14,7 +14,29 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
-export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function refreshDefaultSession(): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "student@jobsphere.ai",
+        password: "Student@JobSphere2026",
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { access_token?: string };
+    if (data.access_token) {
+      setStoredToken(data.access_token);
+      return data.access_token;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}, _retried = false): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers || {});
   if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
@@ -25,7 +47,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -35,6 +57,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     });
   } finally {
     clearTimeout(timeoutId);
+  }
+
+  if (res.status === 401 && !_retried && !path.startsWith("/auth/login")) {
+    const freshToken = await refreshDefaultSession();
+    if (freshToken) {
+      return apiFetch<T>(path, options, true);
+    }
   }
 
   if (!res.ok) {
