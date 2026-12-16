@@ -1,0 +1,36 @@
+[project]
+name = "jobsphere-ai-backend"
+version = "1.0.0"
+description = "JobSphere AI — AI-Powered Global Career Intelligence and Placement Preparation Platform Backend"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.35,<2.1.0",
+    "alembic>=1.14.0",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "email-validator>=2.2.0",
+    "pyjwt>=2.9.0",
+    "argon2-cffi>=23.1.0",
+    "httpx>=0.27.2",
+    "apscheduler>=3.10.4",
+    "pypdf>=5.0.0",
+    "python-docx>=1.1.2",
+    "reportlab>=4.2.5",
+    "python-multipart>=0.0.12",
+    "tenacity>=9.0.0",
+    "beautifulsoup4>=4.12.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
