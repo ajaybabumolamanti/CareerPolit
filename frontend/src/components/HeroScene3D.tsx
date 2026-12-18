@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, OrbitControls, Sphere, Stars } from "@react-three/drei";
+import { Float, OrbitControls, Sphere } from "@react-three/drei";
 import * as THREE from "three";
 
 function NeuralCareerCore() {
@@ -44,51 +44,47 @@ function NeuralCareerCore() {
 
   return (
     <group>
-      <Float speed={1.6} rotationIntensity={0.35} floatIntensity={0.6}>
-        {/* Inner Glowing Core */}
-        <Sphere ref={coreRef} args={[1.35, 36, 36]}>
+      <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.5}>
+        <Sphere ref={coreRef} args={[1.32, 32, 32]}>
           <meshStandardMaterial
-            color="#3b82f6"
-            emissive="#6366f1"
-            emissiveIntensity={0.75}
+            color="#15803D"
+            emissive="#14532D"
+            emissiveIntensity={0.35}
             wireframe
-            roughness={0.2}
-            metalness={0.85}
+            roughness={0.25}
+            metalness={0.55}
           />
         </Sphere>
 
-        {/* Translucent Energy Shell */}
-        <Sphere args={[1.1, 32, 32]}>
+        <Sphere args={[1.05, 32, 32]}>
           <meshStandardMaterial
-            color="#0ea5e9"
-            emissive="#7c3aed"
-            emissiveIntensity={0.5}
+            color="#22C55E"
+            emissive="#15803D"
+            emissiveIntensity={0.25}
             transparent
-            opacity={0.32}
-            roughness={0.1}
-            metalness={0.9}
+            opacity={0.28}
+            roughness={0.15}
+            metalness={0.4}
           />
         </Sphere>
 
-        {/* Orbital Rings */}
         <mesh ref={ring1Ref}>
-          <torusGeometry args={[2.15, 0.025, 16, 100]} />
-          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.2} />
+          <torusGeometry args={[2.15, 0.03, 16, 100]} />
+          <meshStandardMaterial color="#15803D" emissive="#15803D" emissiveIntensity={0.35} />
         </mesh>
 
         <mesh ref={ring2Ref}>
-          <torusGeometry args={[2.55, 0.02, 16, 100]} />
-          <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={1.1} />
+          <torusGeometry args={[2.52, 0.022, 16, 100]} />
+          <meshStandardMaterial color="#16A34A" emissive="#22C55E" emissiveIntensity={0.3} />
         </mesh>
 
-        {/* Orbiting Career Nodes */}
         {nodePositions.map((pos, idx) => (
           <mesh key={idx} position={pos}>
-            <sphereGeometry args={[0.075, 14, 14]} />
+            <sphereGeometry args={[0.08, 14, 14]} />
             <meshStandardMaterial
-              color={idx % 2 === 0 ? "#38bdf8" : "#c084fc"}
-              emissive={idx % 2 === 0 ? "#38bdf8" : "#c084fc"}
-              emissiveIntensity={1.4}
+              color={idx % 2 === 0 ? "#15803D" : "#14532D"}
+              emissive={idx % 2 === 0 ? "#22C55E" : "#15803D"}
+              emissiveIntensity={0.45}
             />
           </mesh>
         ))}
@@ -99,25 +95,23 @@ function NeuralCareerCore() {
 
 export default function HeroScene3D() {
   return (
-    <div className="relative h-[420px] w-full md:h-[500px]">
+    <div className="relative h-[380px] w-full rounded-2xl bg-gradient-to-br from-[#F0FDF4] via-white to-[#DCFCE7]/60 md:h-[460px]">
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, 6.2], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={0.6} />
-        <pointLight position={[5, 5, 5]} intensity={2.2} color="#38bdf8" />
-        <pointLight position={[-5, -4, -3]} intensity={1.8} color="#a855f7" />
-        <Stars radius={45} depth={30} count={900} factor={2.5} saturation={0.4} fade speed={0.8} />
+        <ambientLight intensity={1.1} />
+        <pointLight position={[5, 5, 5]} intensity={1.6} color="#22C55E" />
+        <pointLight position={[-5, -4, -3]} intensity={1.2} color="#15803D" />
         <NeuralCareerCore />
         <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.6} />
       </Canvas>
       <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-        <span className="rounded-full border border-sky-400/25 bg-slate-950/70 px-3 py-1 text-xs text-sky-300 backdrop-blur-md">
+        <span className="rounded-full border border-[#E2E8F0] bg-white/90 px-3.5 py-1 text-xs font-medium text-[#14532D] shadow-sm backdrop-blur-md">
           Interactive 3D Career Intelligence Core — Drag to Orbit
         </span>
       </div>
     </div>
   );
 }
-

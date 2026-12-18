@@ -123,11 +123,11 @@ export default function PlacementPrepPage() {
 
   return (
     <AppShell
-      title="Five-Round Placement Preparation"
+      title="Placement Preparation"
       subtitle="Practice Aptitude, Technical Assessment, Technical Interview, Managerial & HR rounds or simulate full company hiring"
     >
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700">
           {error}
         </div>
       )}
@@ -136,8 +136,8 @@ export default function PlacementPrepPage() {
         <div className="space-y-6">
           <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
             <div>
-              <h2 className="text-base font-bold text-white">Select Company Track (Admin Customizable)</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-bold text-[#1F2937]">Select Company Track</h2>
+              <p className="text-xs text-[#64748B]">
                 Choose the Standard 5-Round Journey or a company-configured recruitment track.
               </p>
             </div>
@@ -168,15 +168,15 @@ export default function PlacementPrepPage() {
             {rounds.map((r) => (
               <div key={r.round_number} className="glass-panel flex flex-col justify-between rounded-2xl p-5">
                 <div>
-                  <span className="rounded-md bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300">
+                  <span className="rounded-md bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-semibold text-[#14532D]">
                     Round {r.round_number} • {r.duration_minutes} mins
                   </span>
-                  <h3 className="mt-3 text-base font-bold text-white">{r.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{r.description}</p>
+                  <h3 className="mt-3 text-base font-bold text-[#1F2937]">{r.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#64748B]">{r.description}</p>
                 </div>
                 <button
                   onClick={() => startPrep("single_round", r.round_number)}
-                  className="mt-4 w-full rounded-xl border border-indigo-500/40 bg-indigo-500/15 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                  className="btn-secondary mt-4 w-full rounded-xl py-2 text-xs font-semibold"
                 >
                   Practice This Round Independently
                 </button>
@@ -185,16 +185,16 @@ export default function PlacementPrepPage() {
           </div>
 
           {attempt?.status === "completed" && (
-            <div className="glass-panel rounded-2xl border-emerald-500/40 p-6">
-              <div className="flex items-center gap-2 text-emerald-300">
-                <CheckCircle2 className="h-5 w-5" />
+            <div className="glass-panel rounded-2xl border-[#15803D]/35 bg-[#F0FDF4] p-6">
+              <div className="flex items-center gap-2 text-[#14532D]">
+                <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
                 <h3 className="text-base font-bold">Simulation Completed — Overall Score: {attempt.overall_score}%</h3>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 {Object.values(attempt.round_results || {}).map((rr, i) => (
-                  <div key={i} className="rounded-xl bg-slate-950/70 p-3 text-xs">
-                    <p className="font-semibold text-white">{rr.title}</p>
-                    <p className="mt-1 text-sky-300">Score: {rr.score}%</p>
+                  <div key={i} className="rounded-xl border border-[#E2E8F0] bg-white p-3 text-xs">
+                    <p className="font-semibold text-[#1F2937]">{rr.title}</p>
+                    <p className="mt-1 font-bold text-[#15803D]">Score: {rr.score}%</p>
                   </div>
                 ))}
               </div>
@@ -203,13 +203,13 @@ export default function PlacementPrepPage() {
 
           {history.length > 0 && (
             <div className="glass-panel rounded-2xl p-6">
-              <h3 className="mb-3 text-sm font-bold text-white">Recent Placement Attempts</h3>
+              <h3 className="mb-3 text-sm font-bold text-[#1F2937]">Recent Placement Attempts</h3>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {history.slice(0, 6).map((h) => (
-                  <div key={h.id} className="rounded-xl bg-slate-950/60 p-3 text-xs">
-                    <p className="font-semibold text-white">{h.company_name}</p>
-                    <p className="text-slate-400">Mode: {h.mode.replace("_", " ")}</p>
-                    <p className="mt-1 font-bold text-sky-400">
+                  <div key={h.id} className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4]/60 p-3 text-xs">
+                    <p className="font-semibold text-[#1F2937]">{h.company_name}</p>
+                    <p className="text-[#64748B]">Mode: {h.mode.replace("_", " ")}</p>
+                    <p className="mt-1 font-bold text-[#15803D]">
                       {h.overall_score != null ? `Score: ${h.overall_score}%` : "In progress"}
                     </p>
                   </div>
@@ -220,12 +220,12 @@ export default function PlacementPrepPage() {
         </div>
       ) : (
         <div className="glass-panel rounded-2xl p-6">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div>
-              <p className="text-xs font-semibold text-sky-400">{attempt?.company_name}</p>
-              <h2 className="text-lg font-bold text-white">{activeRound.title}</h2>
+              <p className="text-xs font-semibold text-[#15803D]">{attempt?.company_name}</p>
+              <h2 className="text-lg font-bold text-[#1F2937]">{activeRound.title}</h2>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2 text-sm font-mono font-bold text-amber-300">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-[#15803D]/30 bg-[#DCFCE7] px-4 py-2 font-mono text-sm font-bold text-[#14532D]">
               <Clock className="h-4 w-4" />
               {mm}:{ss}
             </div>
@@ -233,14 +233,14 @@ export default function PlacementPrepPage() {
 
           <div className="space-y-5">
             {questions.map((q, idx) => (
-              <div key={q.id} className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
+              <div key={q.id} className="rounded-2xl border border-[#E2E8F0] bg-[#F0FDF4]/50 p-5">
+                <div className="flex items-center justify-between text-[11px] text-[#64748B]">
                   <span>
                     Q{idx + 1} • {q.topic} ({q.difficulty})
                   </span>
                   <span>{q.source_attribution}</span>
                 </div>
-                <p className="mt-2 text-sm font-medium text-white">{q.question_text}</p>
+                <p className="mt-2 text-sm font-medium text-[#1F2937]">{q.question_text}</p>
 
                 {q.options && q.options.length > 0 ? (
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -249,8 +249,8 @@ export default function PlacementPrepPage() {
                         key={opt}
                         className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-xs ${
                           answers[q.id] === opt
-                            ? "border-sky-400 bg-sky-500/15 text-white"
-                            : "border-slate-800 bg-slate-900/70 text-slate-300"
+                            ? "border-[#15803D] bg-[#DCFCE7] font-semibold text-[#14532D]"
+                            : "border-[#E2E8F0] bg-white text-[#1F2937]"
                         }`}
                       >
                         <input
@@ -258,6 +258,7 @@ export default function PlacementPrepPage() {
                           name={q.id}
                           checked={answers[q.id] === opt}
                           onChange={() => setAnswers({ ...answers, [q.id]: opt })}
+                          className="accent-[#15803D]"
                         />
                         {opt}
                       </label>
@@ -287,4 +288,3 @@ export default function PlacementPrepPage() {
     </AppShell>
   );
 }
-

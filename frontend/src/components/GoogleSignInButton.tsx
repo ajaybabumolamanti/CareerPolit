@@ -89,7 +89,7 @@ export default function GoogleSignInButton({
       if (btnContainerRef.current) {
         btnContainerRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(btnContainerRef.current, {
-          theme: "filled_black",
+          theme: "outline",
           size: "large",
           width: 360,
           text: "continue_with",
@@ -157,7 +157,7 @@ export default function GoogleSignInButton({
           type="button"
           onClick={handlePopupClick}
           disabled={busy}
-          className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-700 bg-slate-900/80 py-2.5 text-sm font-medium text-slate-100 transition hover:border-sky-400/50 hover:bg-slate-900"
+          className="btn-secondary flex w-full items-center justify-center gap-2.5 rounded-xl py-2.5 text-sm font-medium"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -182,13 +182,13 @@ export default function GoogleSignInButton({
       )}
 
       {showSetupHint && !clientId && (
-        <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-[11px] leading-relaxed text-sky-200">
+        <div className="rounded-xl border border-[#15803D]/25 bg-[#F0FDF4] p-3 text-[11px] leading-relaxed text-[#14532D]">
           To activate live Google Sign-In: create an OAuth 2.0 Web Client ID in Google Cloud Console with
           Authorized JavaScript origin{" "}
-          <code className="text-white">
+          <code className="font-semibold text-[#15803D]">
             {typeof window !== "undefined" ? window.location.origin : "https://careerpolit-ai.vercel.app"}
           </code>
-          , then configure <code className="text-white">GOOGLE_CLIENT_ID</code> on the backend server.
+          , then configure <code className="font-semibold text-[#15803D]">GOOGLE_CLIENT_ID</code> on the backend server.
         </div>
       )}
     </div>

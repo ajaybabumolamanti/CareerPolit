@@ -136,21 +136,22 @@ export default function CodingArenaPage() {
       subtitle="Practice C, C++, Java, Python, JavaScript, TypeScript, Go, Rust, PHP, and SQL in an isolated sandbox"
     >
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700">
           {error}
         </div>
       )}
+
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <div className="glass-panel rounded-2xl p-4">
-          <p className="text-xs text-slate-400">Challenges Solved</p>
-          <p className="mt-1 text-xl font-bold text-emerald-400">
+          <p className="text-xs text-[#64748B]">Challenges Solved</p>
+          <p className="mt-1 text-xl font-bold text-[#15803D]">
             {progress.solved_count} / {progress.total_challenges}
           </p>
         </div>
         <div className="glass-panel flex items-center justify-between rounded-2xl p-4">
           <div>
-            <p className="text-xs text-slate-400">Timed Assessment Mode</p>
-            <p className="mt-1 font-mono text-lg font-bold text-amber-300">
+            <p className="text-xs text-[#64748B]">Timed Assessment Mode</p>
+            <p className="mt-1 font-mono text-lg font-bold text-[#14532D]">
               {String(Math.floor(timerSec / 60)).padStart(2, "0")}:{String(timerSec % 60).padStart(2, "0")}
             </p>
           </div>
@@ -159,17 +160,17 @@ export default function CodingArenaPage() {
               setTimedMode((v) => !v);
               if (!timedMode) setTimerSec(0);
             }}
-            className="inline-flex items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200"
+            className="btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold"
           >
             <Clock className="h-3.5 w-3.5" />
             {timedMode ? "Stop Timer" : "Start Timed"}
           </button>
         </div>
         <div className="glass-panel rounded-2xl p-4">
-          <div className="flex items-center gap-1.5 text-xs text-sky-300">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
             <Award className="h-4 w-4" /> Top Coder
           </div>
-          <p className="mt-1 text-sm font-semibold text-white">
+          <p className="mt-1 text-sm font-semibold text-[#1F2937]">
             {leaderboard[0] ? `${leaderboard[0].full_name} (${leaderboard[0].solved_count} solved)` : "Be the first!"}
           </p>
         </div>
@@ -179,20 +180,20 @@ export default function CodingArenaPage() {
         {/* Challenges & Problem Statement */}
         <div className="space-y-4 lg:col-span-5">
           <div className="glass-panel rounded-2xl p-4">
-            <h2 className="mb-3 text-sm font-bold text-white">Challenges</h2>
+            <h2 className="mb-3 text-sm font-bold text-[#1F2937]">Challenges</h2>
             <div className="space-y-2">
               {challenges.map((ch) => (
                 <button
                   key={ch.id}
                   onClick={() => chooseChallenge(ch)}
-                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs ${
+                  className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                     selected?.id === ch.id
-                      ? "border-sky-400/50 bg-sky-500/15 text-white"
-                      : "border-slate-800 bg-slate-950/60 text-slate-300"
+                      ? "border-[#15803D] bg-[#DCFCE7] text-[#14532D]"
+                      : "border-[#E2E8F0] bg-white text-[#1F2937] hover:bg-[#F0FDF4]"
                   }`}
                 >
                   <span className="font-semibold">{ch.title}</span>
-                  <span className="rounded bg-slate-900 px-2 py-0.5 text-[10px] text-sky-300">
+                  <span className="rounded bg-[#F0FDF4] px-2 py-0.5 text-[10px] font-medium text-[#15803D]">
                     {ch.difficulty} • {ch.topic}
                   </span>
                 </button>
@@ -202,16 +203,16 @@ export default function CodingArenaPage() {
 
           {selected && (
             <div className="glass-panel rounded-2xl p-5">
-              <h3 className="text-base font-bold text-white">{selected.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">{selected.description}</p>
-              <p className="mt-2 text-[11px] text-slate-400">
-                <strong>Constraints:</strong> {selected.constraints}
+              <h3 className="text-base font-bold text-[#1F2937]">{selected.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">{selected.description}</p>
+              <p className="mt-2 text-[11px] text-[#64748B]">
+                <strong className="text-[#1F2937]">Constraints:</strong> {selected.constraints}
               </p>
               <div className="mt-3 space-y-2">
                 {selected.sample_tests.map((t, i) => (
-                  <div key={i} className="rounded-xl bg-slate-950 p-3 font-mono text-[11px] text-slate-300">
+                  <div key={i} className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4] p-3 font-mono text-[11px] text-[#1F2937]">
                     {t.input && <p>Input: {t.input.replace(/\n/g, " | ")}</p>}
-                    <p className="text-emerald-300">Expected: {t.expected_output.replace(/\n/g, " | ")}</p>
+                    <p className="font-semibold text-[#15803D]">Expected: {t.expected_output.replace(/\n/g, " | ")}</p>
                   </div>
                 ))}
               </div>
@@ -237,7 +238,7 @@ export default function CodingArenaPage() {
               <button
                 onClick={runCode}
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-4 py-2 text-xs font-semibold text-sky-200"
+                className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
               >
                 <Play className="h-3.5 w-3.5" />
                 Run Custom Input
@@ -263,7 +264,7 @@ export default function CodingArenaPage() {
 
           {language !== "sql" && (
             <div className="mt-3">
-              <label className="mb-1 block text-[11px] text-slate-400">Custom Stdin</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#64748B]">Custom Stdin</label>
               <textarea
                 rows={2}
                 value={stdin}
@@ -274,21 +275,21 @@ export default function CodingArenaPage() {
           )}
 
           {output && (
-            <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs">
+            <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F0FDF4] p-4 font-mono text-xs">
               {output.status && (
                 <p
                   className={`mb-2 font-bold ${
-                    output.status === "accepted" ? "text-emerald-400" : "text-amber-300"
+                    output.status === "accepted" ? "text-[#15803D]" : "text-amber-700"
                   }`}
                 >
                   Verdict: {output.status.toUpperCase()} ({output.passed})
                 </p>
               )}
               {output.stdout && (
-                <pre className="whitespace-pre-wrap text-emerald-300">stdout: {output.stdout}</pre>
+                <pre className="whitespace-pre-wrap text-[#14532D]">stdout: {output.stdout}</pre>
               )}
               {output.stderr && (
-                <pre className="mt-1 whitespace-pre-wrap text-rose-300">stderr: {output.stderr}</pre>
+                <pre className="mt-1 whitespace-pre-wrap text-rose-700">stderr: {output.stderr}</pre>
               )}
             </div>
           )}
@@ -297,4 +298,3 @@ export default function CodingArenaPage() {
     </AppShell>
   );
 }
-

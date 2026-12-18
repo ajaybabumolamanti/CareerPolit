@@ -129,7 +129,7 @@ export default function MockInterviewsPage() {
       subtitle="Voice & Text interviews across HR, Technical, Coding, Behavioral, Managerial, and Company-specific tracks"
     >
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+        <div className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700">
           {error}
         </div>
       )}
@@ -138,10 +138,10 @@ export default function MockInterviewsPage() {
         {/* Launcher & History */}
         <div className="space-y-6 lg:col-span-4">
           <div className="glass-panel rounded-2xl p-5">
-            <h2 className="text-base font-bold text-white">Configure Interview</h2>
+            <h2 className="text-base font-bold text-[#1F2937]">Configure Interview</h2>
             <div className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Category</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Category</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-dark w-full text-sm">
                   <option value="HR">HR Interview</option>
                   <option value="Technical">Technical Interview</option>
@@ -152,7 +152,7 @@ export default function MockInterviewsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Target Company (Optional)</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Target Company (Optional)</label>
                 <input
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
@@ -161,7 +161,7 @@ export default function MockInterviewsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Interview Mode</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Interview Mode</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(["text", "voice"] as const).map((m) => (
                     <button
@@ -170,8 +170,8 @@ export default function MockInterviewsPage() {
                       onClick={() => setMode(m)}
                       className={`rounded-xl py-2 text-xs font-semibold capitalize ${
                         mode === m
-                          ? "bg-sky-500/20 text-sky-300 border border-sky-400/40"
-                          : "bg-slate-900 text-slate-400 border border-slate-800"
+                          ? "border border-[#15803D] bg-[#DCFCE7] text-[#14532D]"
+                          : "border border-[#E2E8F0] bg-white text-[#64748B]"
                       }`}
                     >
                       {m} Mode
@@ -190,7 +190,7 @@ export default function MockInterviewsPage() {
           </div>
 
           <div className="glass-panel rounded-2xl p-5">
-            <h3 className="mb-3 text-sm font-bold text-white">Past Interview Reports</h3>
+            <h3 className="mb-3 text-sm font-bold text-[#1F2937]">Past Interview Reports</h3>
             <div className="space-y-2">
               {history.map((h) => (
                 <button
@@ -199,20 +199,20 @@ export default function MockInterviewsPage() {
                     setActive(h);
                     setQIdx(0);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-left text-xs hover:border-sky-400/40"
+                  className="flex w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F0FDF4]/60 px-3 py-2.5 text-left text-xs hover:border-[#15803D]"
                 >
                   <div>
-                    <p className="font-semibold text-white">
+                    <p className="font-semibold text-[#1F2937]">
                       {h.category} {h.company_name ? `(${h.company_name})` : ""}
                     </p>
-                    <p className="text-slate-400">{new Date(h.created_at).toLocaleDateString()}</p>
+                    <p className="text-[#64748B]">{new Date(h.created_at).toLocaleDateString()}</p>
                   </div>
-                  <span className="font-bold text-sky-400">
+                  <span className="font-bold text-[#15803D]">
                     {h.total_score != null ? `${h.total_score}%` : "In Progress"}
                   </span>
                 </button>
               ))}
-              {history.length === 0 && <p className="text-xs text-slate-500">No sessions yet.</p>}
+              {history.length === 0 && <p className="text-xs text-[#64748B]">No sessions yet.</p>}
             </div>
           </div>
         </div>
@@ -221,55 +221,55 @@ export default function MockInterviewsPage() {
         <div className="glass-panel rounded-2xl p-6 lg:col-span-8">
           {!active ? (
             <div className="flex h-full min-h-[340px] flex-col items-center justify-center text-center">
-              <Mic className="mb-3 h-10 w-10 text-sky-400" />
-              <h2 className="text-lg font-semibold text-white">Ready When You Are</h2>
-              <p className="mt-1 max-w-md text-xs text-slate-400">
+              <Mic className="mb-3 h-10 w-10 text-[#15803D]" />
+              <h2 className="text-lg font-semibold text-[#1F2937]">Ready When You Are</h2>
+              <p className="mt-1 max-w-md text-xs text-[#64748B]">
                 Select an interview category and Text or Voice mode to practice realistic interview prompts with instant evaluation.
               </p>
             </div>
           ) : active.status === "completed" ? (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
                 <div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D]">
                     <CheckCircle2 className="h-4 w-4" /> Completed Interview Report
                   </span>
-                  <h2 className="mt-1 text-xl font-bold text-white">
+                  <h2 className="mt-1 text-xl font-bold text-[#1F2937]">
                     {active.category} {active.company_name ? `— ${active.company_name}` : ""}
                   </h2>
                 </div>
-                <div className="rounded-2xl bg-sky-500/15 px-5 py-2 text-center">
-                  <p className="text-[11px] text-sky-300">Total Score</p>
-                  <p className="text-2xl font-bold text-white">{active.total_score}%</p>
+                <div className="rounded-2xl bg-[#DCFCE7] px-5 py-2 text-center">
+                  <p className="text-[11px] font-medium text-[#14532D]">Total Score</p>
+                  <p className="text-2xl font-bold text-[#15803D]">{active.total_score}%</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl bg-slate-950/70 p-3 text-center">
-                  <p className="text-xs text-slate-400">Technical Accuracy</p>
-                  <p className="mt-1 text-lg font-bold text-sky-400">{active.technical_score}%</p>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4] p-3 text-center">
+                  <p className="text-xs text-[#64748B]">Technical Accuracy</p>
+                  <p className="mt-1 text-lg font-bold text-[#15803D]">{active.technical_score}%</p>
                 </div>
-                <div className="rounded-xl bg-slate-950/70 p-3 text-center">
-                  <p className="text-xs text-slate-400">Communication</p>
-                  <p className="mt-1 text-lg font-bold text-violet-400">{active.communication_score}%</p>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4] p-3 text-center">
+                  <p className="text-xs text-[#64748B]">Communication</p>
+                  <p className="mt-1 text-lg font-bold text-[#14532D]">{active.communication_score}%</p>
                 </div>
-                <div className="rounded-xl bg-slate-950/70 p-3 text-center">
-                  <p className="text-xs text-slate-400">Confidence & Clarity</p>
-                  <p className="mt-1 text-lg font-bold text-emerald-400">{active.clarity_score}%</p>
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4] p-3 text-center">
+                  <p className="text-xs text-[#64748B]">Confidence & Clarity</p>
+                  <p className="mt-1 text-lg font-bold text-[#15803D]">{active.clarity_score}%</p>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-bold text-white">Answer-by-Answer Feedback</h3>
+                <h3 className="text-sm font-bold text-[#1F2937]">Answer-by-Answer Feedback</h3>
                 {active.answers.map((a) => (
-                  <div key={a.question_index} className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
-                    <p className="font-semibold text-sky-300">
+                  <div key={a.question_index} className="rounded-xl border border-[#E2E8F0] bg-[#F0FDF4]/60 p-4 text-xs">
+                    <p className="font-semibold text-[#14532D]">
                       Q{a.question_index + 1}: {active.questions[a.question_index]?.prompt}
                     </p>
-                    <p className="mt-2 text-slate-300">Your Answer: {a.answer_text}</p>
-                    <p className="mt-2 text-emerald-300">Feedback: {a.feedback}</p>
+                    <p className="mt-2 text-[#1F2937]">Your Answer: {a.answer_text}</p>
+                    <p className="mt-2 font-medium text-[#15803D]">Feedback: {a.feedback}</p>
                     {a.missing_concepts.length > 0 && (
-                      <p className="mt-1 text-amber-300">Missing Concepts: {a.missing_concepts.join(" • ")}</p>
+                      <p className="mt-1 text-amber-700">Missing Concepts: {a.missing_concepts.join(" • ")}</p>
                     )}
                   </div>
                 ))}
@@ -278,7 +278,7 @@ export default function MockInterviewsPage() {
           ) : (
             <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-sky-400">
+                <span className="text-xs font-semibold text-[#15803D]">
                   Question {qIdx + 1} of {active.questions.length} • Focus: {currentQuestion?.focus}
                 </span>
                 <div className="flex gap-1.5">
@@ -288,10 +288,10 @@ export default function MockInterviewsPage() {
                       onClick={() => setQIdx(q.index)}
                       className={`h-7 w-7 rounded-lg text-xs font-semibold ${
                         q.index === qIdx
-                          ? "bg-sky-500 text-slate-950"
+                          ? "bg-[#15803D] text-white"
                           : active.answers.some((a) => a.question_index === q.index)
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-slate-900 text-slate-400"
+                          ? "bg-[#DCFCE7] text-[#14532D]"
+                          : "border border-[#E2E8F0] bg-white text-[#64748B]"
                       }`}
                     >
                       {q.index + 1}
@@ -300,9 +300,9 @@ export default function MockInterviewsPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-indigo-500/30 bg-slate-950/70 p-5">
+              <div className="rounded-2xl border border-[#15803D]/25 bg-[#F0FDF4] p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-base font-semibold leading-relaxed text-white">{currentQuestion?.prompt}</p>
+                  <p className="text-base font-semibold leading-relaxed text-[#1F2937]">{currentQuestion?.prompt}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -310,7 +310,7 @@ export default function MockInterviewsPage() {
                         window.speechSynthesis.speak(new SpeechSynthesisUtterance(currentQuestion.prompt));
                       }
                     }}
-                    className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:text-sky-300"
+                    className="rounded-lg border border-[#E2E8F0] bg-white p-2 text-[#15803D] hover:bg-[#DCFCE7]"
                     title="Read aloud"
                   >
                     <Volume2 className="h-4 w-4" />
@@ -319,7 +319,7 @@ export default function MockInterviewsPage() {
               </div>
 
               {currentAnswer && (
-                <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-200">
+                <div className="rounded-xl border border-[#15803D]/35 bg-[#DCFCE7] p-4 text-xs text-[#14532D]">
                   <p className="font-semibold">
                     Submitted Evaluation — Tech {currentAnswer.technical_score}% | Comm {currentAnswer.communication_score}%
                   </p>
@@ -329,12 +329,12 @@ export default function MockInterviewsPage() {
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-xs text-slate-300">Your Response</label>
+                  <label className="text-xs font-medium text-[#1F2937]">Your Response</label>
                   <button
                     type="button"
                     onClick={startVoiceDictation}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
-                      listening ? "bg-rose-500/20 text-rose-300" : "bg-slate-800 text-sky-300"
+                      listening ? "bg-rose-100 text-rose-700" : "border border-[#E2E8F0] bg-[#F0FDF4] text-[#15803D]"
                     }`}
                   >
                     {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
@@ -362,7 +362,7 @@ export default function MockInterviewsPage() {
                 <button
                   onClick={finishInterview}
                   disabled={busy || active.answers.length === 0}
-                  className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-5 py-2.5 text-xs font-semibold text-emerald-200 disabled:opacity-40"
+                  className="btn-secondary rounded-xl px-5 py-2.5 text-xs font-semibold disabled:opacity-40"
                 >
                   Complete & Generate Report ({active.answers.length}/{active.questions.length} answered)
                 </button>
@@ -374,4 +374,3 @@ export default function MockInterviewsPage() {
     </AppShell>
   );
 }
-

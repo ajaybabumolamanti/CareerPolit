@@ -67,27 +67,27 @@ export default function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-cosmic-grid px-4 py-10">
       <div className="glass-panel w-full max-w-3xl rounded-3xl p-8">
         <Link href="/" className="mb-4 inline-flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-violet-600 font-bold text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#15803D] to-[#14532D] font-bold text-white">
             JS
           </div>
-          <span className="text-lg font-bold text-white">JobSphere AI</span>
+          <span className="text-lg font-bold text-[#1F2937]">JobSphere AI</span>
         </Link>
 
-        <h1 className="text-2xl font-bold text-white">Create Your Student Career Profile</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-[#1F2937]">Create Your Student Career Profile</h1>
+        <p className="mt-1 text-sm text-[#64748B]">
           Used for AI Job Matching, Internship Recommendations, Resume ATS Calibration, and Placement Prep.
         </p>
 
         {devVerifyToken ? (
-          <div className="mt-6 space-y-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6">
-            <div className="flex items-center gap-2 text-emerald-300">
-              <CheckCircle2 className="h-5 w-5" />
+          <div className="mt-6 space-y-4 rounded-2xl border border-[#15803D]/35 bg-[#F0FDF4] p-6">
+            <div className="flex items-center gap-2 text-[#14532D]">
+              <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
               <h2 className="font-semibold">Account Created! Verify Email to Unlock Full Status</h2>
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-[#64748B]">
               In development mode (when SMTP is not configured), use this verification token or proceed directly to your dashboard:
             </p>
-            <code className="block break-all rounded-xl bg-slate-950 p-3 text-xs text-sky-300">
+            <code className="block break-all rounded-xl border border-[#E2E8F0] bg-white p-3 text-xs text-[#15803D]">
               {devVerifyToken}
             </code>
             <div className="flex flex-wrap gap-3">
@@ -99,7 +99,7 @@ export default function RegisterPage() {
               </Link>
               <Link
                 href="/dashboard"
-                className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200"
+                className="btn-secondary rounded-xl px-4 py-2.5 text-xs font-semibold"
               >
                 Continue to Dashboard
               </Link>
@@ -108,14 +108,14 @@ export default function RegisterPage() {
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {error && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+              <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-700">
                 {error}
               </div>
             )}
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Full Name *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Full Name *</label>
                 <input
                   required
                   value={form.full_name}
@@ -125,7 +125,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Email Address *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Email Address *</label>
                 <input
                   type="email"
                   required
@@ -136,7 +136,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Phone Number *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Phone Number *</label>
                 <input
                   required
                   value={form.phone}
@@ -146,7 +146,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Password (min 8 chars) *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Password (min 8 chars) *</label>
                 <input
                   type="password"
                   required
@@ -158,7 +158,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Degree *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Degree *</label>
                 <input
                   required
                   value={form.degree}
@@ -167,7 +167,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Branch *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Branch *</label>
                 <input
                   required
                   value={form.branch}
@@ -176,7 +176,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">College Name *</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">College Name *</label>
                 <input
                   required
                   value={form.college_name}
@@ -187,7 +187,7 @@ export default function RegisterPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Graduation Year *</label>
+                  <label className="mb-1 block text-xs font-medium text-[#1F2937]">Graduation Year *</label>
                   <input
                     type="number"
                     required
@@ -199,7 +199,7 @@ export default function RegisterPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-slate-300">Experience Level *</label>
+                  <label className="mb-1 block text-xs font-medium text-[#1F2937]">Experience Level *</label>
                   <select
                     value={form.experience_level}
                     onChange={(e) => setForm({ ...form, experience_level: e.target.value })}
@@ -215,7 +215,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-slate-300">Technical Skills (comma-separated)</label>
+              <label className="mb-1 block text-xs font-medium text-[#1F2937]">Technical Skills (comma-separated)</label>
               <input
                 value={form.technical_skills}
                 onChange={(e) => setForm({ ...form, technical_skills: e.target.value })}
@@ -225,7 +225,7 @@ export default function RegisterPage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Preferred Job Roles (comma-separated)</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Preferred Job Roles (comma-separated)</label>
                 <input
                   value={form.preferred_roles}
                   onChange={(e) => setForm({ ...form, preferred_roles: e.target.value })}
@@ -233,7 +233,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300">Preferred Locations (comma-separated)</label>
+                <label className="mb-1 block text-xs font-medium text-[#1F2937]">Preferred Locations (comma-separated)</label>
                 <input
                   value={form.preferred_locations}
                   onChange={(e) => setForm({ ...form, preferred_locations: e.target.value })}
@@ -251,24 +251,28 @@ export default function RegisterPage() {
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="my-2 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
-              <div className="h-px flex-1 bg-slate-800" />
+            <div className="my-2 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#64748B]">
+              <div className="h-px flex-1 bg-[#E2E8F0]" />
               <span>or quick sign up</span>
-              <div className="h-px flex-1 bg-slate-800" />
+              <div className="h-px flex-1 bg-[#E2E8F0]" />
             </div>
 
             <GoogleSignInButton label="Sign up with Google" onError={setError} />
           </form>
         )}
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Want to skip registration?{" "}
-          <Link href="/dashboard" className="font-semibold text-sky-400 hover:underline">
-            Go Directly to Dashboard
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+          <span>
+            Already registered?{" "}
+            <Link href="/auth/login" className="font-semibold text-[#15803D] hover:underline">
+              Sign In
+            </Link>
+          </span>
+          <Link href="/dashboard" className="font-semibold text-[#14532D] hover:underline">
+            Go Directly to Dashboard →
           </Link>
-        </p>
+        </div>
       </div>
     </div>
   );
 }
-

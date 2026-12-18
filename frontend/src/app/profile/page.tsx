@@ -22,6 +22,7 @@ export default function ProfilePage() {
     bio: "",
   });
   const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (user?.profile) {
@@ -45,24 +46,31 @@ export default function ProfilePage() {
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch("/auth/profile", {
-      method: "PUT",
-      body: JSON.stringify({
-        ...form,
-        graduation_year: Number(form.graduation_year),
-        technical_skills: form.technical_skills.split(",").map((s) => s.trim()).filter(Boolean),
-        preferred_roles: form.preferred_roles.split(",").map((s) => s.trim()).filter(Boolean),
-        preferred_locations: form.preferred_locations.split(",").map((s) => s.trim()).filter(Boolean),
-      }),
-    });
-    await refreshUser();
-    setMsg("Profile updated successfully.");
+    setMsg("");
+    setError("");
+    try {
+      await apiFetch("/auth/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          ...form,
+          graduation_year: Number(form.graduation_year),
+          technical_skills: form.technical_skills.split(",").map((s) => s.trim()).filter(Boolean),
+          preferred_roles: form.preferred_roles.split(",").map((s) => s.trim()).filter(Boolean),
+          preferred_locations: form.preferred_locations.split(",").map((s) => s.trim()).filter(Boolean),
+        }),
+      });
+      await refreshUser();
+      setMsg("Profile updated successfully.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save profile.");
+    }
   }
 
   return (
     <AppShell title="Student Profile Management" subtitle="Keep your skills, target career, and academic details updated">
       <form onSubmit={saveProfile} className="glass-panel max-w-3xl space-y-4 rounded-2xl p-6">
-        {msg && <div className="rounded-xl bg-emerald-500/15 px-4 py-2 text-xs text-emerald-300">{msg}</div>}
+        {msg && <div className="rounded-xl border border-[#15803D]/35 bg-[#DCFCE7] px-4 py-2.5 text-xs font-medium text-[#14532D]">{msg}</div>}
+        {error && <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">{error}</div>}
         <div className="grid gap-4 md:grid-cols-2">
           <input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Full Name" className="input-dark text-sm" />
           <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone" className="input-dark text-sm" />
@@ -82,4 +90,3 @@ export default function ProfilePage() {
     </AppShell>
   );
 }
-

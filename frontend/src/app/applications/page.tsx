@@ -91,10 +91,10 @@ export default function ApplicationsPage() {
         {items.map((item) => (
           <div key={item.id} className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
             <div>
-              <h3 className="text-sm font-bold text-white">{item.role_title}</h3>
-              <p className="text-xs text-sky-300">{item.company_name}</p>
+              <h3 className="text-sm font-bold text-[#1F2937]">{item.role_title}</h3>
+              <p className="text-xs font-semibold text-[#15803D]">{item.company_name}</p>
               {item.job_url && (
-                <a href={item.job_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-slate-400 underline">
+                <a href={item.job_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-[#64748B] underline hover:text-[#15803D]">
                   {item.job_url}
                 </a>
               )}
@@ -111,7 +111,7 @@ export default function ApplicationsPage() {
               </select>
               <button
                 onClick={() => handleDelete(item.id)}
-                className="rounded-xl border border-slate-800 p-2 text-slate-400 hover:text-rose-400"
+                className="rounded-xl border border-[#E2E8F0] p-2 text-[#64748B] hover:border-rose-300 hover:text-rose-600"
                 title="Delete"
               >
                 <Trash2 className="h-4 w-4" />
@@ -120,7 +120,7 @@ export default function ApplicationsPage() {
           </div>
         ))}
         {items.length === 0 && (
-          <div className="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+          <div className="glass-panel rounded-2xl p-8 text-center text-xs text-[#64748B]">
             No applications tracked yet. Add one above or click &ldquo;Track&rdquo; on any job listing.
           </div>
         )}
@@ -128,4 +128,3 @@ export default function ApplicationsPage() {
     </AppShell>
   );
 }
-

@@ -90,9 +90,9 @@ export default function CareerAIPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Career Assistant Chat */}
         <div className="glass-panel flex h-[640px] flex-col rounded-2xl p-5 lg:col-span-6">
-          <div className="mb-3 flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Bot className="h-5 w-5 text-sky-400" />
-            <h2 className="text-base font-bold text-white">Personal AI Career Assistant</h2>
+          <div className="mb-3 flex items-center gap-2 border-b border-[#E2E8F0] pb-3">
+            <Bot className="h-5 w-5 text-[#15803D]" />
+            <h2 className="text-base font-bold text-[#1F2937]">Personal AI Career Assistant</h2>
           </div>
 
           <div className="mb-3 flex flex-wrap gap-1.5">
@@ -105,7 +105,7 @@ export default function CareerAIPage() {
               <button
                 key={q}
                 onClick={() => sendChat(q)}
-                className="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-[11px] text-sky-300 hover:border-sky-400/40"
+                className="rounded-lg border border-[#E2E8F0] bg-[#F0FDF4] px-2.5 py-1 text-[11px] font-medium text-[#14532D] hover:border-[#15803D]"
               >
                 {q}
               </button>
@@ -114,7 +114,7 @@ export default function CareerAIPage() {
 
           <div className="flex-1 space-y-3 overflow-y-auto pr-1">
             {messages.length === 0 && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#64748B]">
                 Ask any career question! Responses are grounded in your student profile, resume analysis, and live DB listings.
               </p>
             )}
@@ -123,11 +123,11 @@ export default function CareerAIPage() {
                 key={i}
                 className={`rounded-2xl p-3.5 text-xs leading-relaxed ${
                   m.role === "user"
-                    ? "ml-8 bg-indigo-600/25 text-white border border-indigo-500/35"
-                    : "mr-6 bg-slate-950/80 text-slate-200 border border-slate-800"
+                    ? "ml-8 border border-[#15803D]/25 bg-[#DCFCE7] text-[#14532D]"
+                    : "mr-6 border border-[#E2E8F0] bg-[#F0FDF4]/70 text-[#1F2937]"
                 }`}
               >
-                <p className="mb-1 text-[10px] font-bold uppercase text-sky-400">{m.role}</p>
+                <p className="mb-1 text-[10px] font-bold uppercase text-[#15803D]">{m.role}</p>
                 <div className="whitespace-pre-wrap">{m.content}</div>
               </div>
             ))}
@@ -157,8 +157,8 @@ export default function CareerAIPage() {
           <div className="glass-panel rounded-2xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-violet-400" />
-                <h2 className="text-base font-bold text-white">Skill Gap Analyzer</h2>
+                <Sparkles className="h-5 w-5 text-[#15803D]" />
+                <h2 className="text-base font-bold text-[#1F2937]">Skill Gap Analyzer</h2>
               </div>
               <div className="flex gap-2">
                 <select
@@ -181,15 +181,15 @@ export default function CareerAIPage() {
 
             {gap && (
               <div className="mt-4 space-y-3 text-xs">
-                <p className="text-slate-300">
-                  Readiness for <strong>{gap.target_role}</strong>: <span className="font-bold text-sky-400">{gap.readiness_pct}%</span>
+                <p className="text-[#1F2937]">
+                  Readiness for <strong>{gap.target_role}</strong>: <span className="font-bold text-[#15803D]">{gap.readiness_pct}%</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {gap.current_skills.map((s) => (
-                    <span key={s} className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-emerald-300">✓ {s}</span>
+                    <span key={s} className="rounded-md bg-[#DCFCE7] px-2 py-0.5 font-medium text-[#14532D]">✓ {s}</span>
                   ))}
                   {gap.missing_skills.map((s) => (
-                    <span key={s} className="rounded-md bg-rose-500/15 px-2 py-0.5 text-rose-300">+ Learn {s}</span>
+                    <span key={s} className="rounded-md bg-amber-100 px-2 py-0.5 font-medium text-amber-800">+ Learn {s}</span>
                   ))}
                 </div>
               </div>
@@ -199,27 +199,27 @@ export default function CareerAIPage() {
           {activeRoadmap && (
             <div className="glass-panel rounded-2xl p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-base font-bold text-white">{activeRoadmap.target_role} Roadmap</h3>
-                <span className="text-xs font-bold text-sky-400">{activeRoadmap.progress_pct}% Complete</span>
+                <h3 className="text-base font-bold text-[#1F2937]">{activeRoadmap.target_role} Roadmap</h3>
+                <span className="text-xs font-bold text-[#15803D]">{activeRoadmap.progress_pct}% Complete</span>
               </div>
               <div className="space-y-2.5">
                 {activeRoadmap.milestones.map((m) => (
                   <button
                     key={m.id}
                     onClick={() => toggleMilestone(activeRoadmap.id, m.id)}
-                    className="flex w-full items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-left text-xs hover:border-sky-400/40"
+                    className="flex w-full items-start gap-3 rounded-xl border border-[#E2E8F0] bg-[#F0FDF4]/60 p-3 text-left text-xs hover:border-[#15803D]"
                   >
                     {m.completed ? (
-                      <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" />
                     ) : (
-                      <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                      <Square className="mt-0.5 h-4 w-4 shrink-0 text-[#64748B]" />
                     )}
                     <div>
-                      <p className={`font-semibold ${m.completed ? "line-through text-slate-400" : "text-white"}`}>
+                      <p className={`font-semibold ${m.completed ? "line-through text-[#64748B]" : "text-[#1F2937]"}`}>
                         {m.title}
                       </p>
-                      <p className="mt-0.5 text-slate-400">Exercise: {m.exercise}</p>
-                      <p className="text-sky-300">Project: {m.project}</p>
+                      <p className="mt-0.5 text-[#64748B]">Exercise: {m.exercise}</p>
+                      <p className="font-medium text-[#15803D]">Project: {m.project}</p>
                     </div>
                   </button>
                 ))}
@@ -231,4 +231,3 @@ export default function CareerAIPage() {
     </AppShell>
   );
 }
-

@@ -3,18 +3,17 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata: Metadata = {
-  title: "JobSphere AI — Global Career Intelligence & Placement Platform",
+  title: "JobSphere AI — India-Wide Career Intelligence & Placement Platform",
   description:
-    "One Platform. Every Opportunity. Your Career Starts Here. AI Resume Studio, Live Verified Jobs, 5-Round Placement Prep, Mock Interviews & Coding Arena.",
+    "Discover verified India-wide jobs and internships, optimize resumes with AI, practice mock interviews, and prepare for company placements.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#050816] text-slate-100 antialiased">
+    <html lang="en">
+      <body className="min-h-screen bg-white text-[#1F2937] antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );
 }
-

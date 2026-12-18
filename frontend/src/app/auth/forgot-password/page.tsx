@@ -52,21 +52,21 @@ function ForgotPasswordInner() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cosmic-grid px-4">
       <div className="glass-panel w-full max-w-md rounded-3xl p-8">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
           <KeyRound className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-bold text-white">Password Recovery</h1>
-        <p className="mt-1 text-xs text-slate-400">
+        <h1 className="text-xl font-bold text-[#1F2937]">Password Recovery</h1>
+        <p className="mt-1 text-xs text-[#64748B]">
           Request a secure reset token or enter your reset token to set a new password.
         </p>
 
         {info && (
-          <div className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+          <div className="mt-4 rounded-xl border border-[#15803D]/35 bg-[#DCFCE7] p-3 text-xs text-[#14532D]">
             {info}
           </div>
         )}
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700">
             {error}
           </div>
         )}
@@ -87,7 +87,7 @@ function ForgotPasswordInner() {
             <button
               type="button"
               onClick={() => setStep("reset")}
-              className="w-full text-xs text-sky-400 hover:underline"
+              className="w-full text-xs font-medium text-[#15803D] hover:underline"
             >
               Already have a reset token?
             </button>
@@ -117,8 +117,8 @@ function ForgotPasswordInner() {
         )}
 
         <div className="mt-5 text-center text-xs">
-          <Link href="/dashboard" className="text-sky-400 hover:underline">
-            Back to Dashboard
+          <Link href="/auth/login" className="font-semibold text-[#15803D] hover:underline">
+            Back to Sign In
           </Link>
         </div>
       </div>
@@ -133,4 +133,3 @@ export default function ForgotPasswordPage() {
     </Suspense>
   );
 }
-

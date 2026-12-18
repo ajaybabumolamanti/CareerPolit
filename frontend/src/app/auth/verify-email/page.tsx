@@ -46,20 +46,20 @@ function VerifyEmailInner() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cosmic-grid px-4">
       <div className="glass-panel w-full max-w-md rounded-3xl p-8">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
           <MailCheck className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-bold text-white">Verify Your Email</h1>
-        <p className="mt-1 text-xs text-slate-400">Paste your verification token to activate verified status.</p>
+        <h1 className="text-xl font-bold text-[#1F2937]">Verify Your Email</h1>
+        <p className="mt-1 text-xs text-[#64748B]">Paste your verification token to activate verified status.</p>
 
         {statusMsg && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#15803D]/35 bg-[#DCFCE7] p-3 text-xs text-[#14532D]">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
             <span>{statusMsg}</span>
           </div>
         )}
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <div className="mt-4 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-700">
             {error}
           </div>
         )}
@@ -84,7 +84,7 @@ function VerifyEmailInner() {
         </form>
 
         <div className="mt-5 text-center text-xs">
-          <Link href="/dashboard" className="text-sky-400 hover:underline">
+          <Link href="/dashboard" className="font-semibold text-[#15803D] hover:underline">
             Go to Dashboard
           </Link>
         </div>
@@ -100,4 +100,3 @@ export default function VerifyEmailPage() {
     </Suspense>
   );
 }
-
