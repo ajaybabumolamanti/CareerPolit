@@ -181,6 +181,14 @@ export default function AppShell({
           <RefreshCw className="h-3.5 w-3.5" />
           Switch to {user.role === "admin" ? "Student View" : "Admin View"}
         </button>
+        <div className="mt-2 flex items-center justify-between px-1 text-[11px] text-slate-400">
+          <Link href="/auth/login" className="hover:text-sky-300">
+            Switch Account
+          </Link>
+          <Link href="/auth/register" className="hover:text-sky-300">
+            Register
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -121,6 +121,12 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <Link href="/auth/login" className="hidden text-sm font-medium text-slate-300 hover:text-white sm:inline-block">
+              Sign In
+            </Link>
+            <Link href="/auth/register" className="hidden rounded-xl border border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-200 hover:border-sky-400/50 sm:inline-block">
+              Register
+            </Link>
             <Link href="/dashboard" className="btn-electric rounded-xl px-4 py-2 text-sm font-semibold">
               Open Dashboard
             </Link>

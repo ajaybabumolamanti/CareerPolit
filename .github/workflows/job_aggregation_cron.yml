@@ -1,0 +1,27 @@
+name: JobSphere AI 6-Hour Job & Internship Aggregation
+
+on:
+  schedule:
+    # Runs every 6 hours at 00:00, 06:00, 12:00, and 18:00 IST (18:30, 00:30, 06:30, 12:30 UTC)
+    - cron: "30 0,6,12,18 * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-aggregation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Backend 6-Hour Job & Internship Aggregation
+        env:
+          BACKEND_CRON_URL: ${{ secrets.BACKEND_CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          TARGET_URL="${BACKEND_CRON_URL:-https://careerpolit-api.vercel.app/api/v1/cron/aggregate?verify_batch=15}"
+          echo "Triggering aggregation on: $TARGET_URL"
+          if [ -n "$CRON_SECRET" ]; then
+            curl -fsSL --retry 3 --retry-delay 10 --max-time 90 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "$TARGET_URL"
+          else
+            curl -fsSL --retry 3 --retry-delay 10 --max-time 90 \
+              "$TARGET_URL"
+          fi

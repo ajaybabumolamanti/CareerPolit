@@ -210,16 +210,29 @@ def _build_job_item(
     }
 
 
-def _upsert_external_job(db: Session, item: Dict[str, Any]) -> str:
+def _upsert_external_job(
+    db: Session,
+    item: Dict[str, Any],
+    company_map: Optional[Dict[str, str]] = None,
+) -> str:
     dedup_hash = compute_dedup_hash(item["company_name"], item["title"], item["official_url"])
     url_hash = compute_url_hash(item["official_url"])
     now = datetime.now(timezone.utc)
 
-    company = (
-        db.query(Company)
-        .filter(Company.name.ilike(f"%{item['company_name'].strip()}%"))
-        .first()
-    )
+    comp_id: Optional[str] = None
+    cname_lower = item["company_name"].strip().lower()
+    if company_map is not None:
+        for k, cid in company_map.items():
+            if k in cname_lower or cname_lower in k:
+                comp_id = cid
+                break
+    else:
+        company = (
+            db.query(Company)
+            .filter(Company.name.ilike(f"%{item['company_name'].strip()}%"))
+            .first()
+        )
+        comp_id = company.id if company else None
 
     fraud_score, fraud_flags = analyze_job_for_fraud(
         company_name=item["company_name"],
@@ -278,7 +291,7 @@ def _upsert_external_job(db: Session, item: Dict[str, Any]) -> str:
         external_id=item.get("external_id"),
         dedup_hash=dedup_hash,
         url_hash=url_hash,
-        company_id=company.id if company else None,
+        company_id=comp_id,
         company_name=item["company_name"][:200],
         company_logo_url=item.get("company_logo_url"),
         title=item["title"][:300],
@@ -873,10 +886,11 @@ def reclassify_and_dedup_existing_jobs(db: Session) -> Dict[str, int]:
     return {"reclassified": reclassified, "duplicates_removed": deduped}
 
 
-def run_job_aggregation(db: Session, verify_links_batch: int = 35) -> List[AggregationLog]:
+def run_job_aggregation(db: Session, verify_links_batch: int = 20) -> List[AggregationLog]:
     """Fetch jobs from permitted public APIs & official company ATS boards, deduplicate, check fraud & expiry."""
     reclassify_and_dedup_existing_jobs(db)
     expired_count = expire_outdated_jobs(db, verify_batch_size=verify_links_batch)
+    company_map = {c.name.strip().lower(): c.id for c in db.query(Company).all()}
 
     sources: List[Tuple[str, Callable[[], List[Dict[str, Any]]], bool]] = [
         ("Greenhouse Official Company Boards", _fetch_greenhouse_boards, True),
@@ -921,7 +935,7 @@ def run_job_aggregation(db: Session, verify_links_batch: int = 35) -> List[Aggre
             items = fetcher()
             fetched = len(items)
             for item in items:
-                outcome = _upsert_external_job(db, item)
+                outcome = _upsert_external_job(db, item, company_map=company_map)
                 if outcome == "added":
                     added += 1
                 elif outcome == "updated":
@@ -957,7 +971,7 @@ def run_job_aggregation(db: Session, verify_links_batch: int = 35) -> List[Aggre
 
 
 def ensure_initial_jobs_seeded(db: Session) -> None:
-    """Fast bootstrap of verified live India-wide jobs & internships when starting with an empty DB."""
+    """Fast concurrent bootstrap of verified live India-wide jobs & internships when starting with an empty DB."""
     import os
 
     if os.environ.get("SKIP_INITIAL_JOB_SEED") == "true":
@@ -966,24 +980,37 @@ def ensure_initial_jobs_seeded(db: Session) -> None:
         reclassify_and_dedup_existing_jobs(db)
         return
     try:
-        items: List[Dict[str, Any]] = []
-        for fn in [
-            lambda: _fetch_single_lever("Paytm", "paytm")[:25],
-            lambda: _fetch_single_lever("Hevo Data", "hevodata")[:15],
+        company_map = {c.name.strip().lower(): c.id for c in db.query(Company).all()}
+        tasks: List[Callable[[], List[Dict[str, Any]]]] = [
+            lambda: _fetch_single_lever("Paytm", "paytm"),
+            lambda: _fetch_single_lever("Meesho", "meesho"),
+            lambda: _fetch_single_lever("Hevo Data", "hevodata"),
             lambda: _fetch_single_lever("FamPay", "fampay"),
+            lambda: _fetch_single_lever("Dozee", "dozee"),
+            lambda: _fetch_single_lever("Zeta", "zeta"),
             lambda: _fetch_single_greenhouse("Groww", "groww"),
             lambda: _fetch_single_greenhouse("TrueFoundry", "truefoundry"),
-            lambda: _fetch_single_ashby("Sarvam AI", "sarvam")[:15],
-            lambda: _fetch_single_smartrecruiters("Swiggy", "swiggy")[:20],
-            lambda: _fetch_jobicy()[:15],
-        ]:
-            try:
-                items.extend(fn())
-            except Exception as exc:
-                logger.warning("Bootstrap source partial skip: %s", exc)
+            lambda: _fetch_single_greenhouse("Razorpay", "razorpaysoftwareprivatelimited"),
+            lambda: _fetch_single_greenhouse("Rubrik", "rubrik"),
+            lambda: _fetch_single_greenhouse("Stripe", "stripe"),
+            lambda: _fetch_single_greenhouse("Zscaler", "zscaler"),
+            lambda: _fetch_single_ashby("Sarvam AI", "sarvam"),
+            lambda: _fetch_single_ashby("Tekion", "tekion"),
+            lambda: _fetch_single_smartrecruiters("Swiggy", "swiggy"),
+            lambda: _fetch_single_smartrecruiters("Freshworks", "freshworks"),
+            _fetch_jobicy,
+        ]
+        items: List[Dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = [pool.submit(fn) for fn in tasks]
+            for fut in as_completed(futures):
+                try:
+                    items.extend(fut.result())
+                except Exception as exc:
+                    logger.warning("Bootstrap source partial skip: %s", exc)
 
         for item in items:
-            _upsert_external_job(db, item)
+            _upsert_external_job(db, item, company_map=company_map)
         db.commit()
     except Exception as exc:
         db.rollback()

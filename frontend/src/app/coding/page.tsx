@@ -33,6 +33,7 @@ export default function CodingArenaPage() {
   const [leaderboard, setLeaderboard] = useState<Array<{ rank: number; full_name: string; solved_count: number }>>([]);
   const [progress, setProgress] = useState<{ solved_count: number; total_challenges: number }>({ solved_count: 0, total_challenges: 0 });
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function refreshStats() {
     const [lb, pr] = await Promise.all([
@@ -76,6 +77,7 @@ export default function CodingArenaPage() {
   async function runCode() {
     if (!selected) return;
     setBusy(true);
+    setError("");
     try {
       const res = await apiFetch<{ stdout: string; stderr: string }>("/coding/execute", {
         method: "POST",
@@ -87,6 +89,8 @@ export default function CodingArenaPage() {
         }),
       });
       setOutput({ stdout: res.stdout, stderr: res.stderr });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Code execution failed.");
     } finally {
       setBusy(false);
     }
@@ -95,6 +99,7 @@ export default function CodingArenaPage() {
   async function submitCode() {
     if (!selected) return;
     setBusy(true);
+    setError("");
     try {
       const res = await apiFetch<{
         status: string;
@@ -118,6 +123,8 @@ export default function CodingArenaPage() {
         stderr: res.stderr,
       });
       refreshStats();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Submission failed.");
     } finally {
       setBusy(false);
     }
@@ -128,6 +135,11 @@ export default function CodingArenaPage() {
       title="Multi-Language Coding Arena"
       subtitle="Practice C, C++, Java, Python, JavaScript, TypeScript, Go, Rust, PHP, and SQL in an isolated sandbox"
     >
+      {error && (
+        <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+          {error}
+        </div>
+      )}
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <div className="glass-panel rounded-2xl p-4">
           <p className="text-xs text-slate-400">Challenges Solved</p>

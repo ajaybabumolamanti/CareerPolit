@@ -1,5 +1,5 @@
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.job import Job
+from app.models.notification import AggregationLog
 from app.models.user import User
 from app.schemas.jobs import FraudReportRequest, JobMatchOut, JobOut, RecommendedInternshipOut
 from app.services.internship_service import get_recommended_internships
@@ -116,12 +117,13 @@ def _filter_by_skill_and_paginate(rows: List[Job], skill: Optional[str], offset:
 
 @router.get("/cron/aggregate")
 def cron_aggregate(
+    verify_batch: int = Query(default=15, ge=0, le=100),
     authorization: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
 ):
     if settings.CRON_SECRET and authorization != f"Bearer {settings.CRON_SECRET}":
         raise HTTPException(status_code=401, detail="Invalid cron authorization.")
-    logs = run_job_aggregation(db)
+    logs = run_job_aggregation(db, verify_links_batch=verify_batch)
     return {
         "status": "completed",
         "sources": len(logs),
@@ -136,6 +138,27 @@ def cron_aggregate(
             }
             for l in logs
         ],
+    }
+
+
+@router.get("/jobs/scheduler-status")
+def scheduler_status(db: Session = Depends(get_db)):
+    latest_success = (
+        db.query(AggregationLog)
+        .filter(AggregationLog.status == "success")
+        .order_by(AggregationLog.finished_at.desc())
+        .first()
+    )
+    last_at = latest_success.finished_at if latest_success else None
+    if last_at and last_at.tzinfo is None:
+        last_at = last_at.replace(tzinfo=timezone.utc)
+    interval_hours = settings.JOB_AGGREGATION_INTERVAL_HOURS
+    next_at = (last_at + timedelta(hours=interval_hours)) if last_at else None
+    return {
+        "scheduler_enabled": settings.ENABLE_SCHEDULER,
+        "interval_hours": interval_hours,
+        "last_successful_update": last_at.isoformat() if last_at else None,
+        "next_scheduled_update": next_at.isoformat() if next_at else None,
     }
 
 

@@ -169,3 +169,8 @@ def test_advanced_filters_meta_and_dashboard_stats(client):
     assert "opportunities_by_category" in ddata
     assert "recently_updated_listings" in ddata
 
+    # Scheduler status endpoint reports 6-hour interval
+    sched = client.get("/api/v1/jobs/scheduler-status")
+    assert sched.status_code == 200
+    assert sched.json()["interval_hours"] == 6
+

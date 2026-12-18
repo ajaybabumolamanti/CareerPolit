@@ -64,6 +64,8 @@ export default function AdminDashboardPage() {
       await apiFetch("/admin/aggregator/run", { method: "POST" });
       setMsg("Live job aggregation completed across public employer feeds.");
       await loadAll();
+    } catch (err) {
+      setMsg(err instanceof Error ? `Aggregation error: ${err.message}` : "Aggregation failed.");
     } finally {
       setBusy(false);
     }
