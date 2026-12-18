@@ -14,10 +14,11 @@ def get_recommended_internships(db: Session, user: User, limit: int = 12) -> Lis
         .filter(
             Job.job_type == "internship",
             Job.is_approved.is_(True),
+            Job.is_active.is_(True),
             Job.verification_status.in_(["verified", "unverified"]),
         )
         .order_by(Job.posted_at.desc(), Job.created_at.desc())
-        .limit(60)
+        .limit(80)
         .all()
     )
     scored: List[RecommendedInternshipOut] = []

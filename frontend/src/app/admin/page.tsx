@@ -144,13 +144,29 @@ export default function AdminDashboardPage() {
         <div className="glass-panel rounded-2xl p-6">
           <h2 className="mb-4 text-base font-bold text-white">System & API Integration Status</h2>
           <div className="grid grid-cols-2 gap-3 text-xs">
-            {Object.entries(apiStatus).slice(0, 6).map(([k, v]) => (
-              <div key={k} className="rounded-xl bg-slate-950/70 p-3">
-                <p className="text-slate-400">{k.replace(/_/g, " ")}</p>
-                <p className="mt-1 font-semibold text-sky-300">{String(v)}</p>
-              </div>
-            ))}
+            {Object.entries(apiStatus)
+              .filter(([k]) => !["recent_aggregation_errors", "recent_activity", "job_integrations"].includes(k))
+              .slice(0, 8)
+              .map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-slate-950/70 p-3">
+                  <p className="text-slate-400">{k.replace(/_/g, " ")}</p>
+                  <p className="mt-1 font-semibold text-sky-300">{String(v)}</p>
+                </div>
+              ))}
           </div>
+          {Boolean(apiStatus.job_integrations) && (
+            <div className="mt-4 space-y-1.5 border-t border-slate-800 pt-3 text-[11px]">
+              <p className="font-semibold text-slate-300">Job & Internship Source Integrations</p>
+              <div className="max-h-36 overflow-y-auto space-y-1">
+                {Object.entries(apiStatus.job_integrations as Record<string, string>).map(([src, st]) => (
+                  <div key={src} className="flex justify-between gap-2 rounded-lg bg-slate-950/50 px-2.5 py-1">
+                    <span className="text-slate-300">{src.replace(/_/g, " ")}</span>
+                    <span className={st.startsWith("active") ? "text-emerald-300" : "text-amber-300"}>{st}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

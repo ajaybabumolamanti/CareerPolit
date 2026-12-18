@@ -85,12 +85,12 @@ export default function LandingPage() {
     }
 
     Promise.all([
-      apiFetch<Array<unknown>>("/jobs?limit=100").catch(() => []),
+      apiFetch<{ total_active_jobs?: number; total_active_internships?: number }>("/jobs/meta").catch(() => null),
       apiFetch<Array<unknown>>("/companies").catch(() => []),
       apiFetch<Array<unknown>>("/coding/challenges").catch(() => []),
-    ]).then(([jobs, companies, challenges]) => {
+    ]).then(([meta, companies, challenges]) => {
       setCounts({
-        jobs: jobs.length,
+        jobs: (meta?.total_active_jobs || 0) + (meta?.total_active_internships || 0),
         companies: companies.length || 14,
         challenges: challenges.length || 4,
       });

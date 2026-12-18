@@ -1,23 +1,47 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BookmarkPlus, ExternalLink, GraduationCap, Search, Sparkles, X } from "lucide-react";
+import { ExternalLink, Search, Sparkles, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { apiFetch } from "@/lib/api";
-import type { Job, RecommendedInternship } from "@/lib/types";
+import OpportunityCard from "@/components/OpportunityCard";
+import { API_BASE, apiFetch, getStoredToken } from "@/lib/api";
+import type { Job, JobsMeta, RecommendedInternship } from "@/lib/types";
+
+const INTERNSHIP_CATEGORIES = [
+  "AI/ML",
+  "Generative AI",
+  "LLM Engineering",
+  "AI Agent Development",
+  "RAG Development",
+  "Data Science",
+  "Python Development",
+  "Full Stack Development",
+  "Software Development",
+];
 
 export default function InternshipsPage() {
   const [internships, setInternships] = useState<Job[]>([]);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [meta, setMeta] = useState<JobsMeta | null>(null);
   const [recommended, setRecommended] = useState<RecommendedInternship[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [skillQuery, setSkillQuery] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
+  const [stateFilter, setStateFilter] = useState("");
+  const [cityFilter, setCityFilter] = useState("");
   const [companyQuery, setCompanyQuery] = useState("");
   const [category, setCategory] = useState("");
-  const [remoteOnly, setRemoteOnly] = useState(false);
+  const [workMode, setWorkMode] = useState("");
   const [paidFilter, setPaidFilter] = useState("");
+  const [indiaOnly, setIndiaOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    apiFetch<JobsMeta>("/jobs/meta")
+      .then(setMeta)
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(async () => {
@@ -27,16 +51,28 @@ export default function InternshipsPage() {
         if (searchQuery.trim()) params.set("q", searchQuery.trim());
         if (skillQuery.trim()) params.set("skill", skillQuery.trim());
         if (locationQuery.trim()) params.set("location", locationQuery.trim());
+        if (stateFilter) params.set("state", stateFilter);
+        if (cityFilter) params.set("city", cityFilter);
         if (companyQuery.trim()) params.set("company", companyQuery.trim());
         if (category) params.set("category", category);
-        if (remoteOnly) params.set("remote", "true");
+        if (workMode) params.set("work_mode", workMode);
         if (paidFilter) params.set("paid", paidFilter);
+        if (indiaOnly) params.set("india_only", "true");
+        params.set("limit", "100");
 
-        const [all, recs] = await Promise.all([
-          apiFetch<Job[]>(`/internships?${params.toString()}`),
+        const token = getStoredToken();
+        const [listRes, recs] = await Promise.all([
+          fetch(`${API_BASE}/internships?${params.toString()}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+          }),
           apiFetch<RecommendedInternship[]>("/internships/recommended").catch(() => []),
         ]);
-        setInternships(all);
+
+        if (listRes.ok) {
+          const totalHeader = listRes.headers.get("X-Total-Count");
+          setTotalCount(totalHeader ? Number(totalHeader) : null);
+          setInternships((await listRes.json()) as Job[]);
+        }
         setRecommended(recs);
       } finally {
         setLoading(false);
@@ -44,16 +80,30 @@ export default function InternshipsPage() {
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, skillQuery, locationQuery, companyQuery, category, remoteOnly, paidFilter]);
+  }, [
+    searchQuery,
+    skillQuery,
+    locationQuery,
+    stateFilter,
+    cityFilter,
+    companyQuery,
+    category,
+    workMode,
+    paidFilter,
+    indiaOnly,
+  ]);
 
   function clearFilters() {
     setSearchQuery("");
     setSkillQuery("");
     setLocationQuery("");
+    setStateFilter("");
+    setCityFilter("");
     setCompanyQuery("");
     setCategory("");
-    setRemoteOnly(false);
+    setWorkMode("");
     setPaidFilter("");
+    setIndiaOnly(false);
   }
 
   async function handleTrack(intern: Job) {
@@ -70,13 +120,23 @@ export default function InternshipsPage() {
     setNotice(`Saved "${intern.title}" at ${intern.company_name} to Application Tracker.`);
   }
 
-  const hasActiveFilters =
-    searchQuery || skillQuery || locationQuery || companyQuery || category || remoteOnly || paidFilter;
+  const hasActiveFilters = Boolean(
+    searchQuery ||
+      skillQuery ||
+      locationQuery ||
+      stateFilter ||
+      cityFilter ||
+      companyQuery ||
+      category ||
+      workMode ||
+      paidFilter ||
+      indiaOnly
+  );
 
   return (
     <AppShell
-      title="Automatic Internship Finder"
-      subtitle="Search & discover AI-matched internships across AI/ML, Data Science, Web Development, Software Engineering & Remote teams"
+      title="India-Wide Internship Discovery"
+      subtitle="Verified AI/ML, Generative AI, LLM, AI Agent, RAG, Data Science, Python, Full Stack & Software Internships"
     >
       {notice && (
         <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
@@ -99,50 +159,75 @@ export default function InternshipsPage() {
           <input
             value={skillQuery}
             onChange={(e) => setSkillQuery(e.target.value)}
-            placeholder="Skill (e.g. Python, React, ML)"
+            placeholder="Skill (e.g. Python, PyTorch, React)"
             className="input-dark text-sm"
           />
           <input
             value={companyQuery}
             onChange={(e) => setCompanyQuery(e.target.value)}
-            placeholder="Company (e.g. Databricks, Stripe)"
+            placeholder="Company (e.g. Paytm, TrueFoundry, Groww)"
             className="input-dark text-sm"
           />
           <input
             value={locationQuery}
             onChange={(e) => setLocationQuery(e.target.value)}
-            placeholder="Location (e.g. Remote, Bengaluru)"
+            placeholder="Location (e.g. Bengaluru, Noida, Remote)"
             className="input-dark text-sm"
           />
+
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-dark text-sm">
+            <option value="">All Internship Domains</option>
+            {INTERNSHIP_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c} Internships
+              </option>
+            ))}
+          </select>
+
+          <select value={stateFilter} onChange={(e) => setStateFilter(e.target.value)} className="input-dark text-sm">
+            <option value="">All States</option>
+            {(meta?.states || []).map((st) => (
+              <option key={st.name} value={st.name}>
+                {st.name}
+              </option>
+            ))}
+          </select>
+
+          <select value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="input-dark text-sm">
+            <option value="">All Cities</option>
+            {(meta?.cities || []).map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+
+          <select value={workMode} onChange={(e) => setWorkMode(e.target.value)} className="input-dark text-sm">
+            <option value="">Work Mode: All</option>
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">On-site</option>
+          </select>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-dark text-sm">
-              <option value="">All Categories</option>
-              <option value="AI/ML">AI/ML Internships</option>
-              <option value="Data Science">Data Science Internships</option>
-              <option value="Web Development">Web Development Internships</option>
-              <option value="Software Engineering">Software Engineering Internships</option>
-              <option value="Company">Company Internships</option>
-              <option value="Startup">Startup Internships</option>
-            </select>
-
             <select value={paidFilter} onChange={(e) => setPaidFilter(e.target.value)} className="input-dark text-sm">
               <option value="">Paid & Unpaid</option>
               <option value="true">Paid Only</option>
               <option value="false">Unpaid Only</option>
             </select>
 
-            <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300">
-              <input type="checkbox" checked={remoteOnly} onChange={(e) => setRemoteOnly(e.target.checked)} />
-              Remote Internships Only
+            <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={indiaOnly} onChange={(e) => setIndiaOnly(e.target.checked)} />
+              India Locations Only
             </label>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-xs text-slate-400">
-              Showing <strong className="text-white">{internships.length}</strong> internships
+              Showing <strong className="text-white">{internships.length}</strong>
+              {totalCount != null ? ` of ${totalCount}` : ""} internships
             </span>
             {hasActiveFilters && (
               <button
@@ -193,7 +278,7 @@ export default function InternshipsPage() {
                     rel="noopener noreferrer"
                     className="btn-electric inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
                   >
-                    Apply Official
+                    Apply Now
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
@@ -217,52 +302,7 @@ export default function InternshipsPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {internships.map((intern) => (
-            <div key={intern.id} className="glass-panel glass-card-hover flex flex-col justify-between rounded-2xl p-5">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] text-sky-300">
-                    <GraduationCap className="h-3 w-3" />
-                    {intern.internship_category || "Internship"}
-                  </span>
-                  <span className="text-[11px] text-slate-400">{intern.duration || "Duration per employer"}</span>
-                </div>
-                <h3 className="mt-3 text-base font-bold text-white">{intern.title}</h3>
-                <p className="text-xs font-medium text-sky-300">{intern.company_name}</p>
-                <p className="mt-2 line-clamp-3 text-xs text-slate-400">{intern.description}</p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {intern.required_skills.slice(0, 5).map((s) => (
-                    <span key={s} className="rounded bg-slate-900 px-2 py-0.5 text-[11px] text-slate-300">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-4 border-t border-slate-800 pt-3 text-xs text-slate-400">
-                <p>Location: {intern.location}</p>
-                <p>Stipend: {intern.salary_or_stipend}</p>
-                <p>Eligibility: {intern.education_qualification}</p>
-                <div className="mt-3 flex gap-2">
-                  <a
-                    href={intern.official_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-electric flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold"
-                  >
-                    Apply Official
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleTrack(intern)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:text-white"
-                    title="Track in Application Tracker"
-                  >
-                    <BookmarkPlus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <OpportunityCard key={intern.id} job={intern} onTrack={handleTrack} />
           ))}
         </div>
       )}

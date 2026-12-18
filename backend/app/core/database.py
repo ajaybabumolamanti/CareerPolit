@@ -1,7 +1,7 @@
 import os
 from typing import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
@@ -45,6 +45,38 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, clas
 
 class Base(DeclarativeBase):
     pass
+
+
+def ensure_schema_migrations() -> None:
+    """Safely add new columns and indexes to existing databases without dropping data."""
+    inspector = inspect(engine)
+    if "jobs" not in inspector.get_table_names():
+        return
+    existing_cols = {c["name"] for c in inspector.get_columns("jobs")}
+    is_sqlite = DATABASE_URL.startswith("sqlite")
+    bool_true = "1" if is_sqlite else "TRUE"
+
+    additions = {
+        "url_hash": "VARCHAR(64)",
+        "company_logo_url": "VARCHAR(500)",
+        "state": "VARCHAR(120)",
+        "city": "VARCHAR(120)",
+        "work_mode": "VARCHAR(24) NOT NULL DEFAULT 'onsite'",
+        "job_category": "VARCHAR(80)",
+        "is_active": f"BOOLEAN NOT NULL DEFAULT {bool_true}",
+        "updated_at": "TIMESTAMP",
+    }
+    with engine.begin() as conn:
+        for col, ddl in additions.items():
+            if col not in existing_cols:
+                conn.execute(text(f"ALTER TABLE jobs ADD COLUMN {col} {ddl}"))
+        if "updated_at" not in existing_cols:
+            conn.execute(text("UPDATE jobs SET updated_at = created_at WHERE updated_at IS NULL"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_jobs_url_hash ON jobs (url_hash)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_jobs_active_type ON jobs (is_active, job_type)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_jobs_state_city ON jobs (state, city)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_jobs_work_mode ON jobs (work_mode)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_jobs_category ON jobs (job_category)"))
 
 
 def get_db() -> Generator[Session, None, None]:

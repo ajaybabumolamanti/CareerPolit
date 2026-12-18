@@ -6,8 +6,10 @@ from pydantic import BaseModel, Field
 
 class JobOut(BaseModel):
     id: str
+    external_id: Optional[str] = None
     company_id: Optional[str]
     company_name: str
+    company_logo_url: Optional[str] = None
     title: str
     description: str
     required_skills: List[str]
@@ -16,8 +18,12 @@ class JobOut(BaseModel):
     experience_years: str
     salary_or_stipend: str
     location: str
+    state: Optional[str] = None
+    city: Optional[str] = None
+    work_mode: str = "onsite"
     is_remote: bool
     job_type: str
+    job_category: Optional[str] = None
     internship_category: Optional[str]
     is_paid: Optional[bool]
     duration: Optional[str]
@@ -30,6 +36,7 @@ class JobOut(BaseModel):
     fraud_score: float
     fraud_flags: List[str]
     is_approved: bool
+    is_active: bool = True
 
     model_config = {"from_attributes": True}
 

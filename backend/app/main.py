@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
-from app.core.database import Base, SessionLocal, engine
+from app.core.database import Base, SessionLocal, engine, ensure_schema_migrations
 from app.core.logging import logger
 from app.core.rate_limit import rate_limit_middleware
 from app.models import *  # noqa: F401, F403
@@ -33,6 +33,7 @@ def _scheduled_aggregation_job():
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_schema_migrations()
     db = SessionLocal()
     try:
         seed_reference_data(db)
@@ -96,6 +97,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],
 )
 app.middleware("http")(rate_limit_middleware)
 

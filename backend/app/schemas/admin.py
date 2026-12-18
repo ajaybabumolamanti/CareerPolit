@@ -14,8 +14,12 @@ class ManualJobCreateRequest(BaseModel):
     experience_years: str = Field(default="0-1 years", max_length=64)
     salary_or_stipend: str = Field(default="Not disclosed by employer", max_length=160)
     location: str = Field(default="Remote", max_length=200)
+    state: Optional[str] = Field(default=None, max_length=120)
+    city: Optional[str] = Field(default=None, max_length=120)
+    work_mode: Optional[str] = Field(default=None, pattern="^(remote|hybrid|onsite)$")
     is_remote: bool = False
     job_type: str = Field(default="full_time", pattern="^(full_time|part_time|internship|contract)$")
+    job_category: Optional[str] = Field(default=None, max_length=80)
     internship_category: Optional[str] = None
     is_paid: Optional[bool] = None
     duration: Optional[str] = None

@@ -30,6 +30,12 @@ interface DashboardSummary {
   metrics: {
     total_available_jobs: number;
     total_internships: number;
+    total_active_opportunities?: number;
+    newly_added_24h?: number;
+    newly_added_7d?: number;
+    remote_opportunities?: number;
+    india_opportunities?: number;
+    last_aggregation_at?: string | null;
     resume_ats_score: number | null;
     resume_overall_score: number | null;
     avg_mock_interview_score: number | null;
@@ -40,6 +46,9 @@ interface DashboardSummary {
     unread_notifications: number;
     skill_readiness_pct: number;
   };
+  opportunities_by_location?: Array<{ location: string; count: number }>;
+  opportunities_by_category?: Array<{ category: string; count: number }>;
+  recently_updated_listings?: Job[];
   latest_internships: Job[];
   recommended_jobs: Array<{
     job: Job;
@@ -88,22 +97,28 @@ export default function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="glass-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Available Jobs</span>
+            <span>Active Jobs</span>
             <Briefcase className="h-4 w-4 text-sky-400" />
           </div>
           <p className="mt-2 text-2xl font-bold text-white">{m?.total_available_jobs ?? "—"}</p>
-          <Link href="/jobs" className="mt-2 inline-block text-xs text-sky-400 hover:underline">
+          <p className="mt-1 text-[11px] text-slate-400">
+            {m?.india_opportunities ?? 0} in India • {m?.remote_opportunities ?? 0} Remote
+          </p>
+          <Link href="/jobs" className="mt-1 inline-block text-xs text-sky-400 hover:underline">
             Browse verified jobs →
           </Link>
         </div>
 
         <div className="glass-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Internships</span>
+            <span>Active Internships</span>
             <GraduationCap className="h-4 w-4 text-violet-400" />
           </div>
           <p className="mt-2 text-2xl font-bold text-white">{m?.total_internships ?? "—"}</p>
-          <Link href="/internships" className="mt-2 inline-block text-xs text-violet-400 hover:underline">
+          <p className="mt-1 text-[11px] text-slate-400">
+            +{m?.newly_added_7d ?? 0} added this week
+          </p>
+          <Link href="/internships" className="mt-1 inline-block text-xs text-violet-400 hover:underline">
             View AI matches →
           </Link>
         </div>
@@ -288,6 +303,73 @@ export default function DashboardPage() {
               No internships currently cached. Run the job aggregator or check back after the daily sync.
             </p>
           )}
+        </div>
+      </div>
+
+      {/* India-Wide Real-Database Market Breakdown */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="glass-panel rounded-2xl p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Opportunities by Location</h2>
+            <span className="text-[11px] text-slate-400">Live DB</span>
+          </div>
+          <div className="space-y-2">
+            {(data?.opportunities_by_location || []).map((loc) => (
+              <div key={loc.location} className="flex items-center justify-between rounded-xl bg-slate-950/60 px-3 py-2 text-xs">
+                <span className="text-slate-200">{loc.location}</span>
+                <span className="rounded-md bg-sky-500/15 px-2 py-0.5 font-semibold text-sky-300">{loc.count}</span>
+              </div>
+            ))}
+            {(!data?.opportunities_by_location || data.opportunities_by_location.length === 0) && (
+              <p className="text-xs text-slate-400">No location statistics yet.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="glass-panel rounded-2xl p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Opportunities by Category</h2>
+            <span className="text-[11px] text-slate-400">+{m?.newly_added_24h ?? 0} in 24h</span>
+          </div>
+          <div className="space-y-2">
+            {(data?.opportunities_by_category || []).map((cat) => (
+              <div key={cat.category} className="flex items-center justify-between rounded-xl bg-slate-950/60 px-3 py-2 text-xs">
+                <span className="text-slate-200">{cat.category}</span>
+                <span className="rounded-md bg-violet-500/15 px-2 py-0.5 font-semibold text-violet-300">{cat.count}</span>
+              </div>
+            ))}
+            {(!data?.opportunities_by_category || data.opportunities_by_category.length === 0) && (
+              <p className="text-xs text-slate-400">No category statistics yet.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="glass-panel rounded-2xl p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">Recently Updated Listings</h2>
+            <span className="text-[11px] text-emerald-400">
+              {m?.last_aggregation_at ? `Synced ${new Date(m.last_aggregation_at).toLocaleDateString()}` : "Verified"}
+            </span>
+          </div>
+          <div className="space-y-2">
+            {(data?.recently_updated_listings || []).map((j) => (
+              <a
+                key={j.id}
+                href={j.official_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-xl bg-slate-950/60 px-3 py-2 text-xs hover:bg-slate-900"
+              >
+                <p className="truncate font-semibold text-white">{j.title}</p>
+                <p className="truncate text-slate-400">
+                  {j.company_name} • {j.city || j.location}
+                </p>
+              </a>
+            ))}
+            {(!data?.recently_updated_listings || data.recently_updated_listings.length === 0) && (
+              <p className="text-xs text-slate-400">No recently updated listings yet.</p>
+            )}
+          </div>
         </div>
       </div>
 

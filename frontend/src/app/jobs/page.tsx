@@ -1,63 +1,134 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  BookmarkPlus,
-  CheckCircle2,
-  ExternalLink,
-  Flag,
-  RefreshCw,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { Search, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
-import { apiFetch } from "@/lib/api";
-import type { Job, JobMatch } from "@/lib/types";
+import OpportunityCard from "@/components/OpportunityCard";
+import { API_BASE, apiFetch, getStoredToken } from "@/lib/api";
+import type { Job, JobMatch, JobsMeta } from "@/lib/types";
+
+const JOB_CATEGORIES = [
+  "Software Engineering",
+  "Full Stack Development",
+  "Frontend Development",
+  "Backend Development",
+  "AI Engineering",
+  "Machine Learning",
+  "Generative AI",
+  "Data Science",
+  "Data Analytics",
+  "Cloud Computing",
+  "Cybersecurity",
+  "DevOps",
+  "Python Development",
+  "Java Development",
+];
+
+const PAGE_SIZE = 30;
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [meta, setMeta] = useState<JobsMeta | null>(null);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     q: "",
     experience: "",
     job_type: "",
-    remote: "",
+    work_mode: "",
+    category: "",
     company: "",
     location: "",
+    state: "",
+    city: "",
     skill: "",
+    paid: "",
+    has_salary: false,
+    india_only: false,
     recently_posted: true,
   });
   const [matchResult, setMatchResult] = useState<JobMatch | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    apiFetch<JobsMeta>("/jobs/meta")
+      .then(setMeta)
+      .catch(() => {});
+  }, []);
+
   const fetchJobs = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
       const params = new URLSearchParams();
-      if (filters.q) params.set("q", filters.q);
+      if (filters.q.trim()) params.set("q", filters.q.trim());
       if (filters.experience) params.set("experience", filters.experience);
       if (filters.job_type) params.set("job_type", filters.job_type);
-      if (filters.remote) params.set("remote", filters.remote);
-      if (filters.company) params.set("company", filters.company);
-      if (filters.location) params.set("location", filters.location);
-      if (filters.skill) params.set("skill", filters.skill);
+      if (filters.work_mode) params.set("work_mode", filters.work_mode);
+      if (filters.category) params.set("category", filters.category);
+      if (filters.company.trim()) params.set("company", filters.company.trim());
+      if (filters.location.trim()) params.set("location", filters.location.trim());
+      if (filters.state) params.set("state", filters.state);
+      if (filters.city) params.set("city", filters.city);
+      if (filters.skill.trim()) params.set("skill", filters.skill.trim());
+      if (filters.paid) params.set("paid", filters.paid);
+      if (filters.has_salary) params.set("has_salary", "true");
+      if (filters.india_only) params.set("india_only", "true");
       if (filters.recently_posted) params.set("recently_posted", "true");
+      params.set("limit", String(PAGE_SIZE));
+      params.set("offset", String(page * PAGE_SIZE));
 
-      const data = await apiFetch<Job[]>(`/jobs?${params.toString()}`);
+      const token = getStoredToken();
+      const res = await fetch(`${API_BASE}/jobs?${params.toString()}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to load jobs (${res.status})`);
+      }
+      const totalHeader = res.headers.get("X-Total-Count");
+      setTotalCount(totalHeader ? Number(totalHeader) : null);
+      const data = (await res.json()) as Job[];
       setJobs(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load jobs.");
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, page]);
 
   useEffect(() => {
-    fetchJobs();
+    const timer = setTimeout(() => {
+      fetchJobs();
+    }, 180);
+    return () => clearTimeout(timer);
   }, [fetchJobs]);
+
+  function updateFilter<K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) {
+    setPage(0);
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function clearFilters() {
+    setPage(0);
+    setFilters({
+      q: "",
+      experience: "",
+      job_type: "",
+      work_mode: "",
+      category: "",
+      company: "",
+      location: "",
+      state: "",
+      city: "",
+      skill: "",
+      paid: "",
+      has_salary: false,
+      india_only: false,
+      recently_posted: true,
+    });
+  }
 
   async function handleMatch(jobId: string) {
     setNotice("");
@@ -114,10 +185,28 @@ export default function JobsPage() {
     }
   }
 
+  const hasActiveFilters = Boolean(
+    filters.q ||
+      filters.experience ||
+      filters.job_type ||
+      filters.work_mode ||
+      filters.category ||
+      filters.company ||
+      filters.location ||
+      filters.state ||
+      filters.city ||
+      filters.skill ||
+      filters.paid ||
+      filters.has_salary ||
+      filters.india_only
+  );
+
+  const totalPages = totalCount != null ? Math.max(1, Math.ceil(totalCount / PAGE_SIZE)) : 1;
+
   return (
     <AppShell
-      title="Verified Global Jobs"
-      subtitle="Aggregated from public employer feeds with source URLs, posting dates, and verification timestamps"
+      title="India-Wide & Global Verified Jobs"
+      subtitle="Aggregated from official employer career boards and authorized job APIs with direct Apply Now links"
     >
       {notice && (
         <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
@@ -137,66 +226,163 @@ export default function JobsPage() {
             <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
             <input
               value={filters.q}
-              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-              placeholder="Role, keyword..."
+              onChange={(e) => updateFilter("q", e.target.value)}
+              placeholder="Search role, keyword, stack..."
               className="input-dark w-full pl-9 text-sm"
             />
           </div>
           <input
             value={filters.company}
-            onChange={(e) => setFilters({ ...filters, company: e.target.value })}
-            placeholder="Company (e.g. Stripe, Microsoft)"
-            className="input-dark text-sm"
-          />
-          <input
-            value={filters.location}
-            onChange={(e) => setFilters({ ...filters, location: e.target.value })}
-            placeholder="Location"
+            onChange={(e) => updateFilter("company", e.target.value)}
+            placeholder="Company (e.g. Paytm, Razorpay, Stripe)"
             className="input-dark text-sm"
           />
           <input
             value={filters.skill}
-            onChange={(e) => setFilters({ ...filters, skill: e.target.value })}
-            placeholder="Skill (e.g. Python, SQL)"
+            onChange={(e) => updateFilter("skill", e.target.value)}
+            placeholder="Required skill (e.g. Python, React, LLM)"
             className="input-dark text-sm"
           />
+          <input
+            value={filters.location}
+            onChange={(e) => updateFilter("location", e.target.value)}
+            placeholder="Location search (city or state)"
+            className="input-dark text-sm"
+          />
+
           <select
-            value={filters.experience}
-            onChange={(e) => setFilters({ ...filters, experience: e.target.value })}
+            value={filters.state}
+            onChange={(e) => updateFilter("state", e.target.value)}
             className="input-dark text-sm"
           >
-            <option value="">All Experience Levels</option>
-            <option value="fresher">Freshers / Entry Level</option>
-            <option value="experienced">Experienced</option>
+            <option value="">All States / Regions</option>
+            {(meta?.states || []).map((st) => (
+              <option key={st.name} value={st.name}>
+                {st.name} ({st.count})
+              </option>
+            ))}
           </select>
+
           <select
-            value={filters.job_type}
-            onChange={(e) => setFilters({ ...filters, job_type: e.target.value })}
+            value={filters.city}
+            onChange={(e) => updateFilter("city", e.target.value)}
             className="input-dark text-sm"
           >
-            <option value="">All Job Types</option>
-            <option value="full_time">Full-time</option>
-            <option value="part_time">Part-time</option>
-            <option value="internship">Internships</option>
-            <option value="contract">Contract</option>
+            <option value="">All Cities</option>
+            {(meta?.cities || []).map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name} ({c.count})
+              </option>
+            ))}
           </select>
+
           <select
-            value={filters.remote}
-            onChange={(e) => setFilters({ ...filters, remote: e.target.value })}
+            value={filters.category}
+            onChange={(e) => updateFilter("category", e.target.value)}
+            className="input-dark text-sm"
+          >
+            <option value="">All Domains / Categories</option>
+            {JOB_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filters.work_mode}
+            onChange={(e) => updateFilter("work_mode", e.target.value)}
             className="input-dark text-sm"
           >
             <option value="">Work Mode: All</option>
-            <option value="true">Work From Home / Remote</option>
-            <option value="false">Onsite / Hybrid</option>
+            <option value="remote">Remote / Work From Home</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">On-site</option>
           </select>
-          <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300">
-            <input
-              type="checkbox"
-              checked={filters.recently_posted}
-              onChange={(e) => setFilters({ ...filters, recently_posted: e.target.checked })}
-            />
-            Recently Posted First
-          </label>
+
+          <select
+            value={filters.job_type}
+            onChange={(e) => updateFilter("job_type", e.target.value)}
+            className="input-dark text-sm"
+          >
+            <option value="">Job & Internship Types</option>
+            <option value="full_time">Full-time</option>
+            <option value="internship">Internships</option>
+            <option value="part_time">Part-time</option>
+            <option value="contract">Contract</option>
+          </select>
+
+          <select
+            value={filters.experience}
+            onChange={(e) => updateFilter("experience", e.target.value)}
+            className="input-dark text-sm"
+          >
+            <option value="">All Experience Levels</option>
+            <option value="fresher">Fresher / Entry Level</option>
+            <option value="mid">Mid / Entry Level</option>
+            <option value="experienced">Experienced</option>
+          </select>
+
+          <select
+            value={filters.paid}
+            onChange={(e) => updateFilter("paid", e.target.value)}
+            className="input-dark text-sm"
+          >
+            <option value="">Paid & Unpaid</option>
+            <option value="true">Paid Only</option>
+            <option value="false">Unpaid Only</option>
+          </select>
+
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.recently_posted}
+                onChange={(e) => updateFilter("recently_posted", e.target.checked)}
+              />
+              Latest
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.india_only}
+                onChange={(e) => updateFilter("india_only", e.target.checked)}
+              />
+              India Only
+            </label>
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={filters.has_salary}
+                onChange={(e) => updateFilter("has_salary", e.target.checked)}
+              />
+              Salary Listed
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span>
+            Showing <strong className="text-white">{jobs.length}</strong>
+            {totalCount != null ? (
+              <>
+                {" "}
+                of <strong className="text-white">{totalCount}</strong> active opportunities
+              </>
+            ) : (
+              " active opportunities"
+            )}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+              Reset Filters
+            </button>
+          )}
         </div>
       </div>
 
@@ -260,106 +446,50 @@ export default function JobsPage() {
         <div className="glass-panel rounded-2xl p-8 text-center">
           <p className="text-sm text-slate-300">No matching verified job listings found.</p>
           <p className="mt-1 text-xs text-slate-400">
-            An Admin can trigger the live Public Job Aggregator from the Admin Control Center to fetch fresh openings from Remotive, Arbeitnow, The Muse, and Greenhouse boards.
+            Try clearing filters or trigger the live Job Aggregator from the Admin Control Center.
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {jobs.map((job) => (
-            <div key={job.id} className="glass-panel glass-card-hover flex flex-col justify-between rounded-2xl p-6">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-bold text-white">{job.title}</h3>
-                    <p className="text-sm font-medium text-sky-300">{job.company_name}</p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                      job.verification_status === "verified"
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-amber-500/15 text-amber-300"
-                    }`}
-                  >
-                    {job.verification_status === "verified" ? (
-                      <CheckCircle2 className="h-3 w-3" />
-                    ) : (
-                      <AlertTriangle className="h-3 w-3" />
-                    )}
-                    {job.verification_status}
-                  </span>
-                </div>
+        <>
+          <div className="grid gap-4 md:grid-cols-2">
+            {jobs.map((job) => (
+              <OpportunityCard
+                key={job.id}
+                job={job}
+                onMatch={handleMatch}
+                onTrack={handleTrack}
+                onVerifyLink={handleVerifyLink}
+                onReport={handleReport}
+              />
+            ))}
+          </div>
 
-                <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-300">
-                  <span className="rounded-lg bg-slate-900 px-2.5 py-1">{job.location}</span>
-                  <span className="rounded-lg bg-slate-900 px-2.5 py-1">{job.experience_level}</span>
-                  <span className="rounded-lg bg-slate-900 px-2.5 py-1">{job.job_type.replace("_", " ")}</span>
-                  <span className="rounded-lg bg-slate-900 px-2.5 py-1">{job.salary_or_stipend}</span>
-                </div>
-
-                <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-400">{job.description}</p>
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {job.required_skills.slice(0, 6).map((s) => (
-                    <span key={s} className="rounded-md border border-indigo-500/25 bg-indigo-500/10 px-2 py-0.5 text-[11px] text-indigo-200">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-5 border-t border-slate-800/80 pt-4">
-                <div className="mb-3 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>Source: {job.source_platform}</span>
-                  <span>
-                    Posted: {job.posted_at ? new Date(job.posted_at).toLocaleDateString() : "N/A"} • Verified:{" "}
-                    {new Date(job.last_verified_at).toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href={job.official_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-electric inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
-                  >
-                    Apply Official Link
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                  <button
-                    onClick={() => handleMatch(job.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-500/20"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    AI Match
-                  </button>
-                  <button
-                    onClick={() => handleTrack(job)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:text-white"
-                  >
-                    <BookmarkPlus className="h-3.5 w-3.5" />
-                    Track
-                  </button>
-                  <button
-                    onClick={() => handleVerifyLink(job.id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-800 px-2.5 py-2 text-xs text-slate-400 hover:text-white"
-                    title="Re-verify URL"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleReport(job.id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-800 px-2.5 py-2 text-xs text-slate-400 hover:text-rose-300"
-                    title="Flag suspicious listing"
-                  >
-                    <Flag className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
+          {totalPages > 1 && (
+            <div className="mt-6 flex items-center justify-center gap-3 text-xs">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-slate-200 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-slate-400">
+                Page <strong className="text-white">{page + 1}</strong> of{" "}
+                <strong className="text-white">{totalPages}</strong>
+              </span>
+              <button
+                type="button"
+                disabled={page + 1 >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-slate-200 disabled:opacity-40"
+              >
+                Next
+              </button>
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
     </AppShell>
   );
 }
-

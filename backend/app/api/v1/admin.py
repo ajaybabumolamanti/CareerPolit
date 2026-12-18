@@ -25,7 +25,16 @@ from app.schemas.jobs import JobOut
 from app.schemas.placement import CompanyRoundsUpdateRequest, QuestionOut
 from app.services.ai_service import is_llm_configured
 from app.services.fraud_service import analyze_job_for_fraud
-from app.services.job_aggregator import _compute_dedup_hash, run_job_aggregation
+from app.services.job_aggregator import run_job_aggregation
+from app.services.job_classifier import (
+    classify_job,
+    compute_dedup_hash,
+    compute_url_hash,
+    detect_is_paid,
+    infer_company_logo_url,
+    normalize_application_url,
+    parse_india_location,
+)
 from app.services.matching_service import extract_skills_from_text
 from app.services.notification_service import log_activity
 
@@ -102,6 +111,7 @@ def moderate_job(
         raise HTTPException(status_code=404, detail="Job not found.")
     job.is_approved = payload.is_approved
     job.verification_status = payload.verification_status
+    job.is_active = bool(payload.is_approved and payload.verification_status != "expired")
     job.last_verified_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(job)
@@ -115,9 +125,10 @@ def create_manual_job(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ):
-    url_str = str(payload.official_url)
-    dedup_hash = _compute_dedup_hash(payload.company_name, payload.title, url_str)
-    if db.query(Job).filter(Job.dedup_hash == dedup_hash).first():
+    url_str = normalize_application_url(str(payload.official_url)) or str(payload.official_url)
+    dedup_hash = compute_dedup_hash(payload.company_name, payload.title, url_str)
+    url_hash = compute_url_hash(url_str)
+    if db.query(Job).filter((Job.dedup_hash == dedup_hash) | (Job.url_hash == url_hash)).first():
         raise HTTPException(status_code=409, detail="Duplicate job posting already exists.")
 
     fraud_score, fraud_flags = analyze_job_for_fraud(
@@ -125,12 +136,17 @@ def create_manual_job(
     )
     skills = payload.required_skills or extract_skills_from_text(f"{payload.title} {payload.description}")
     comp = db.query(Company).filter(Company.name.ilike(f"%{payload.company_name}%")).first()
+    loc_info = parse_india_location(payload.location, is_remote_hint=payload.is_remote)
+    cls = classify_job(payload.title, payload.description, payload.job_type)
+    is_approved = fraud_score < 0.45
 
     now = datetime.now(timezone.utc)
     job = Job(
         dedup_hash=dedup_hash,
+        url_hash=url_hash,
         company_id=comp.id if comp else None,
         company_name=payload.company_name,
+        company_logo_url=infer_company_logo_url(payload.company_name, url_str),
         title=payload.title,
         description=payload.description,
         required_skills=skills,
@@ -138,11 +154,15 @@ def create_manual_job(
         experience_level=payload.experience_level,
         experience_years=payload.experience_years,
         salary_or_stipend=payload.salary_or_stipend,
-        location=payload.location,
-        is_remote=payload.is_remote,
+        location=loc_info["location"],
+        state=payload.state or loc_info["state"],
+        city=payload.city or loc_info["city"],
+        work_mode=payload.work_mode or loc_info["work_mode"],
+        is_remote=payload.is_remote or loc_info["is_remote"],
         job_type=payload.job_type,
-        internship_category=payload.internship_category,
-        is_paid=payload.is_paid,
+        job_category=payload.job_category or cls["job_category"],
+        internship_category=payload.internship_category or cls["internship_category"],
+        is_paid=payload.is_paid if payload.is_paid is not None else detect_is_paid(payload.salary_or_stipend, payload.description, payload.job_type),
         duration=payload.duration,
         deadline=payload.deadline,
         official_url=url_str,
@@ -152,7 +172,8 @@ def create_manual_job(
         verification_status="flagged" if fraud_score >= 0.45 else "verified",
         fraud_score=fraud_score,
         fraud_flags=fraud_flags,
-        is_approved=fraud_score < 0.45,
+        is_approved=is_approved,
+        is_active=is_approved,
     )
     db.add(job)
     db.commit()
@@ -278,6 +299,23 @@ def api_status(db: Session = Depends(get_db), _admin: User = Depends(require_adm
         "smtp_configured": bool(settings.SMTP_HOST and settings.SMTP_USER),
         "code_sandbox_url": settings.CODE_EXECUTION_API_URL or "unconfigured",
         "scheduler_enabled": settings.ENABLE_SCHEDULER,
+        "aggregation_interval_hours": settings.JOB_AGGREGATION_INTERVAL_HOURS,
+        "job_integrations": {
+            "greenhouse_official_boards": "active (public JSON API)",
+            "lever_official_boards": "active (public JSON API)",
+            "ashby_official_boards": "active (public JSON API)",
+            "smartrecruiters_india_boards": "active (public JSON API)",
+            "jobicy_india_apac": "active (public JSON API)",
+            "remotive_remote": "active (public JSON API)",
+            "arbeitnow": "active (public JSON API)",
+            "remoteok": "active (public JSON API)",
+            "adzuna_india": "active" if (settings.ADZUNA_APP_ID and settings.ADZUNA_APP_KEY) else "requires ADZUNA_APP_ID & ADZUNA_APP_KEY",
+            "jsearch_linkedin_indeed": "active" if settings.JSEARCH_RAPIDAPI_KEY else "requires JSEARCH_RAPIDAPI_KEY",
+            "jooble_india": "active" if settings.JOOBLE_API_KEY else "requires JOOBLE_API_KEY",
+            "linkedin_partner_api": "requires official LinkedIn Partner API credentials",
+            "indeed_partner_api": "requires official Indeed Partner API credentials",
+            "internshala_wellfound_unstop": "requires official partner feed/API authorization (no unauthorized scraping)",
+        },
         "recent_aggregation_errors": [
             {"source": e.source_name, "error": e.error_message, "at": e.finished_at.isoformat()}
             for e in recent_errors

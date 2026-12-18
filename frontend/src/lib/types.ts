@@ -28,8 +28,10 @@ export interface User {
 
 export interface Job {
   id: string;
+  external_id?: string | null;
   company_id?: string | null;
   company_name: string;
+  company_logo_url?: string | null;
   title: string;
   description: string;
   required_skills: string[];
@@ -38,8 +40,12 @@ export interface Job {
   experience_years: string;
   salary_or_stipend: string;
   location: string;
+  state?: string | null;
+  city?: string | null;
+  work_mode?: string;
   is_remote: boolean;
   job_type: string;
+  job_category?: string | null;
   internship_category?: string | null;
   is_paid?: boolean | null;
   duration?: string | null;
@@ -52,6 +58,21 @@ export interface Job {
   fraud_score: number;
   fraud_flags: string[];
   is_approved: boolean;
+  is_active?: boolean;
+}
+
+export interface JobsMeta {
+  total_active_jobs: number;
+  total_active_internships: number;
+  remote_count: number;
+  hybrid_count: number;
+  onsite_count: number;
+  states: Array<{ name: string; count: number }>;
+  cities: Array<{ name: string; count: number }>;
+  categories: Array<{ name: string; count: number }>;
+  internship_categories: Array<{ name: string; count: number }>;
+  companies: Array<{ name: string; count: number }>;
+  sources: Array<{ name: string; count: number }>;
 }
 
 export interface JobMatch {

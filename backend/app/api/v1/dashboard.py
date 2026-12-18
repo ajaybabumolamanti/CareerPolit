@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -8,7 +9,7 @@ from app.core.deps import get_current_user
 from app.models.coding import CodingSubmission
 from app.models.interview import MockInterview
 from app.models.job import Application, Job
-from app.models.notification import ActivityLog, Notification
+from app.models.notification import ActivityLog, AggregationLog, Notification
 from app.models.placement import PlacementAttempt
 from app.models.resume import ResumeAnalysis
 from app.models.user import User
@@ -22,12 +23,64 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 @router.get("/summary")
 def get_dashboard_summary(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    now = datetime.now(timezone.utc)
+    cutoff_24h = now - timedelta(hours=24)
+    cutoff_7d = now - timedelta(days=7)
+
     active_jobs_q = db.query(Job).filter(
         Job.is_approved.is_(True),
+        Job.is_active.is_(True),
         Job.verification_status.in_(["verified", "unverified"]),
     )
-    total_available_jobs = active_jobs_q.filter(Job.job_type != "internship").count()
-    total_internships = active_jobs_q.filter(Job.job_type == "internship").count()
+    all_active = active_jobs_q.all()
+
+    total_available_jobs = sum(1 for j in all_active if j.job_type != "internship")
+    total_internships = sum(1 for j in all_active if j.job_type == "internship")
+    remote_opportunities = sum(1 for j in all_active if j.is_remote or j.work_mode == "remote")
+    india_opportunities = sum(
+        1 for j in all_active
+        if (j.state and "remote" not in j.state.lower()) or "india" in (j.location or "").lower()
+    )
+
+    def _to_utc(dt):
+        if not dt:
+            return None
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+    newly_added_24h = sum(
+        1 for j in all_active
+        if (_to_utc(j.created_at) and _to_utc(j.created_at) >= cutoff_24h)
+        or (_to_utc(j.posted_at) and _to_utc(j.posted_at) >= cutoff_24h)
+    )
+    newly_added_7d = sum(
+        1 for j in all_active
+        if (_to_utc(j.created_at) and _to_utc(j.created_at) >= cutoff_7d)
+        or (_to_utc(j.posted_at) and _to_utc(j.posted_at) >= cutoff_7d)
+    )
+
+    location_counter = Counter(
+        (j.city or j.state or ("Remote" if j.is_remote else j.location))
+        for j in all_active
+        if (j.city or j.state or j.location)
+    )
+    category_counter = Counter(
+        (j.internship_category if j.job_type == "internship" and j.internship_category else j.job_category)
+        for j in all_active
+        if (j.job_category or j.internship_category)
+    )
+
+    latest_agg = (
+        db.query(AggregationLog)
+        .filter(AggregationLog.status == "success")
+        .order_by(AggregationLog.finished_at.desc())
+        .first()
+    )
+
+    recently_updated_listings = (
+        active_jobs_q.order_by(Job.last_verified_at.desc(), Job.updated_at.desc(), Job.created_at.desc())
+        .limit(6)
+        .all()
+    )
 
     latest_internships = (
         active_jobs_q.filter(Job.job_type == "internship")
@@ -131,6 +184,12 @@ def get_dashboard_summary(db: Session = Depends(get_db), current_user: User = De
         "metrics": {
             "total_available_jobs": total_available_jobs,
             "total_internships": total_internships,
+            "total_active_opportunities": len(all_active),
+            "newly_added_24h": newly_added_24h,
+            "newly_added_7d": newly_added_7d,
+            "remote_opportunities": remote_opportunities,
+            "india_opportunities": india_opportunities,
+            "last_aggregation_at": latest_agg.finished_at.isoformat() if latest_agg and latest_agg.finished_at else None,
             "resume_ats_score": latest_resume_analysis.ats_score if latest_resume_analysis else None,
             "resume_overall_score": latest_resume_analysis.overall_score if latest_resume_analysis else None,
             "avg_mock_interview_score": avg_interview_score,
@@ -141,6 +200,15 @@ def get_dashboard_summary(db: Session = Depends(get_db), current_user: User = De
             "unread_notifications": unread_notifications,
             "skill_readiness_pct": skill_gap["readiness_pct"],
         },
+        "opportunities_by_location": [
+            {"location": loc, "count": cnt}
+            for loc, cnt in location_counter.most_common(8)
+        ],
+        "opportunities_by_category": [
+            {"category": cat, "count": cnt}
+            for cat, cnt in category_counter.most_common(8)
+        ],
+        "recently_updated_listings": [JobOut.model_validate(j).model_dump() for j in recently_updated_listings],
         "latest_internships": [JobOut.model_validate(i).model_dump() for i in latest_internships],
         "recommended_jobs": recommended_jobs[:5],
         "recommended_internships": recommended_internships,

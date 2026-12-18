@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     ADZUNA_APP_ID: str = ""
     ADZUNA_APP_KEY: str = ""
+    JSEARCH_RAPIDAPI_KEY: str = ""
+    JOOBLE_API_KEY: str = ""
+    CRON_SECRET: str = ""
 
     CODE_EXECUTION_API_URL: str = "https://emkc.org/api/v2/piston"
     CODE_EXECUTION_TIMEOUT_SECONDS: int = 12
@@ -37,7 +40,7 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str = "noreply@jobsphere.ai"
 
     ENABLE_SCHEDULER: bool = True
-    JOB_AGGREGATION_INTERVAL_HOURS: int = 24
+    JOB_AGGREGATION_INTERVAL_HOURS: int = 6
 
     @property
     def cors_origins_list(self) -> List[str]:
